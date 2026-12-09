@@ -70,6 +70,19 @@ MODAMA_FORMATS_TIKA_URL=http://127.0.0.1:9998 modama-formats records ~/data | le
 The test against a real Tika server runs when `MODAMA_FORMATS_TIKA_TEST_URL` names
 one; the other Tika tests use a stand-in.
 
+## A sample data tree
+
+```bash
+python -m modama_formats_common.sampletree /tmp/sample/tree
+modama-formats records /tmp/sample/tree | less
+```
+
+writes a small made-up data tree with nothing private in it: project and session
+folders, one person's slide decks in several versions, NumPy files of several people,
+microscope sessions, holography data, a Python environment, a Zarr store. Beside it,
+`/tmp/sample/sampletree.json` says what is where. It is what the search's test queries
+are tried on first, and the same on every run.
+
 ## Tests
 
 ```bash
