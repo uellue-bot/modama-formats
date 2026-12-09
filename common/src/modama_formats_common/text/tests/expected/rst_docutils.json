@@ -1,0 +1,46 @@
+{
+  "datasets": [
+    {
+      "anchor": "/tools.rst",
+      "basis": "single file",
+      "collapsed": false,
+      "format": "common/rst",
+      "members": [
+        "/tools.rst"
+      ],
+      "parent": null,
+      "parts": [],
+      "type": "text/x-rst",
+      "warnings": []
+    }
+  ],
+  "extractions": {
+    "/tools.rst": {
+      "subjects": [],
+      "summary": [
+        "Docutils Front-End Tools",
+        "David Goodger",
+        "2024-12-04",
+        "utf-8",
+        "lines 570"
+      ],
+      "values": {
+        "mapped_metadata": {
+          "encoding": "utf-8",
+          "lines": 570
+        },
+        "original_metadata": {
+          "author": "David Goodger",
+          "contact": "docutils-develop@lists.sourceforge.net",
+          "copyright": "This document has been placed in the public domain.",
+          "date": "2024-12-04",
+          "revision": "9993",
+          "title": "Docutils Front-End Tools"
+        },
+        "text": ".. include:: ../header.rst\n\n==========================\n Docutils Front-End Tools\n==========================\n\n:Author: David Goodger\n:Contact: docutils-develop@lists.sourceforge.net\n:Revision: $Revision: 9993 $\n:Date: $Date: 2024-12-04 14:32:20 +0100 (Mi, 04. Dez 2024) $\n:Copyright: This document has been placed in the public domain.\n\n.. contents::\n\n--------------\n Introduction\n--------------\n\nIn addition to the generic \"docutils_\" application, Docutils installs\na set of small front ends, each specialized for a specific\n\"Reader\" (which knows how to interpret a file in context),\n\"Parser\" (which understands the syntax of the text), and\n\"Writer\" (which knows how to generate a specific data format).\n\n.. note::\n   Docutils front-end tool names, install details and the set of\n   auto-installed tools changed in Docutils\u00a00.21 (see the RELEASE-NOTES_).\n\n.. _usage pattern:\n\nMost [#]_ front-end tools have common options and the same command-line\nusage pattern::\n\n    <toolname> [options] [<source> [<destination>]]\n\nSee `the tools`_ below for concrete examples.\n\nEach tool has a \"``--help``\" option which lists the\n`command-line options`_ and arguments it supports.\nProcessing can also be customized with `configuration files`_.\n\nThe two arguments, \"source\" and \"destination\", are optional.  If only\none argument (source) is specified, the standard output (stdout) is\nused for the destination.  If no arguments are specified, the standard\ninput (stdin) is used for the source.\n\n.. [#] The exception is buildhtml.py_.\n\n.. note::\n   The command line usage pattern will change over the next releases.\n\n   See `Future changes`_ in the RELEASE-NOTES.\n\n\n.. _RELEASE-NOTES: ../../RELEASE-NOTES.html\n.. _future changes: ../../RELEASE-NOTES.html#future-changes\n\n\nGetting Help\n============\n\nFirst, try the \"``--help``\" option each front-end tool has.\n\nCommand line options and their corresponding configuration file entries\nare detailed in `Docutils Configuration`_.\n\n\u2026 12,757 bytes left out \u2026\n:Parser: reStructuredText\n:Writer: _`XML` (Docutils native)\n\nThe ``rst2xml`` front end produces Docutils-native XML output.\nThis can be transformed with standard XML tools such as XSLT\nprocessors into arbitrary final forms. An example is the xml2rst_ processor\nby Stefan Merten.\n\n.. _xml2rst: http://www.merten-home.de/FreeSoftware/xml2rst/index.html\n\n\nTesting/Debugging Tools\n=======================\n\n.. _rst2pseudoxml.py:\n\nrst2pseudoxml\n-------------\n\n:Reader: Standalone\n:Parser: reStructuredText\n:Writer: _`Pseudo-XML`\n\n``rst2pseudoxml`` is used for debugging the Docutils \"Reader to\nTransform to Writer\" pipeline.  It produces a compact pretty-printed\n\"pseudo-XML\", where nesting is indicated by indentation (no end-tags).\nExternal attributes for all elements are output, and internal\nattributes for any leftover \"pending\" elements are also given.\n\n\n---------------\n Customization\n---------------\n\nAll front-end tools support the options/settings from the generic\n`configuration file sections`_ plus the sections of their components\n(reader, writer, parser).\nSome front-end tools also add application-specific settings.\n\n\nCommand-Line Options\n====================\n\nCommand-line options are intended for one-off customization.\nThey take priority over configuration file settings.\n\nUse the ``--help`` option on each of the front ends to list the\ncommand-line options it supports.\n\n\nConfiguration Files\n===================\n\nConfiguration files are used for persistent customization; they can be\nset once and take effect every time you use a front-end tool.\n\nCommand-line options and their corresponding configuration file entry\nnames are listed in the `Docutils Configuration`_ document.\n\n.. _Docutils Configuration: config.html\n.. _Config:\n.. _configuration file sections:\n   config.html#configuration-file-sections-entries\n\n..\f Emacs settings\n\n   Local Variables:\n   mode: indented-text\n   mode: rst\n   indent-tabs-mode: nil\n   sentence-end-double-space: t\n   fill-column: 70\n   End:\n"
+      }
+    }
+  },
+  "skipped": [],
+  "warnings": []
+}

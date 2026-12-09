@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "modama-formats"
+description = "Recognise the datasets in a file tree, groups of files that belong together, and extract their metadata"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "src/modama_formats/formats/core/LICENSE.freedesktop.org.xml"]
+keywords = ["file formats", "MIME types", "datasets", "metadata", "research data"]
+requires-python = ">=3.14"
+version = "0.0.1.dev0"
+dependencies = [
+    "lxml",
+    "pathspec",
+    "pyxdg>=0.28",
+]
+classifiers = [
+    "Programming Language :: Python :: 3.14",
+    "Development Status :: 3 - Alpha",
+]
+
+[project.urls]
+repository = "https://github.com/modama-rdm/modama-formats"
+
+[project.optional-dependencies]
+test = [
+    "pytest",
+    "zarr",
+]
+
+[project.entry-points."modama.formats"]
+core = "modama_formats.formats.core:COLLECTION"
+collapse = "modama_formats.formats.collapse:COLLECTION"
+zarr = "modama_formats.formats.zarr:COLLECTION"
+
+[project.entry-points.pytest11]
+modama_formats = "modama_formats.testing"
+
+[project.scripts]
+modama-formats = "modama_formats.cli:main"
+
+[tool.setuptools.package-data]
+"*" = ["*.xml", "*.toml", "*.json", "LICENSE*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "src", "common/src"]
+norecursedirs = [".git", "*.egg-info", "build", "node_modules", ".ipynb_checkpoints"]
+addopts = "--strict-markers -p pytester"
+log_level = "INFO"
+log_format = "%(asctime)s %(levelname)s %(message)s"
+log_date_format = "%Y-%m-%d %H:%M:%S"
+filterwarnings = ["error:coords should be an ndarray:DeprecationWarning"]

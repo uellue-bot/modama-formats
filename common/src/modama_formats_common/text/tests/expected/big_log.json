@@ -1,0 +1,36 @@
+{
+  "datasets": [
+    {
+      "anchor": "/acquisition.log",
+      "basis": "single file",
+      "collapsed": false,
+      "format": "common/log",
+      "members": [
+        "/acquisition.log"
+      ],
+      "parent": null,
+      "parts": [],
+      "type": "text/x-log",
+      "warnings": []
+    }
+  ],
+  "extractions": {
+    "/acquisition.log": {
+      "subjects": [],
+      "summary": [
+        "ascii",
+        "lines at least 20164"
+      ],
+      "values": {
+        "mapped_metadata": {
+          "encoding": "ascii",
+          "lines at least": 20164
+        },
+        "original_metadata": {},
+        "text": "2026-11-12 10:00:00.000 INFO frame 00000000 written\n2026-11-12 10:00:00.000 INFO frame 00000001 written\n2026-11-12 10:00:00.000 INFO frame 00000002 written\n2026-11-12 10:00:00.000 INFO frame 00000003 written\n2026-11-12 10:00:00.000 INFO frame 00000004 written\n2026-11-12 10:00:00.000 INFO frame 00000005 written\n2026-11-12 10:00:00.000 INFO frame 00000006 written\n2026-11-12 10:00:00.000 INFO frame 00000007 written\n2026-11-12 10:00:00.000 INFO frame 00000008 written\n2026-11-12 10:00:00.000 INFO frame 00000009 written\n2026-11-12 10:00:00.000 INFO frame 00000010 written\n2026-11-12 10:00:00.000 INFO frame 00000011 written\n2026-11-12 10:00:00.000 INFO frame 00000012 written\n2026-11-12 10:00:00.000 INFO frame 00000013 written\n2026-11-12 10:00:00.000 INFO frame 00000014 written\n2026-11-12 10:00:00.000 INFO frame 00000015 written\n2026-11-12 10:00:00.000 INFO frame 00000016 written\n2026-11-12 10:00:00.000 INFO frame 00000017 written\n2026-11-12 10:00:00.000 INFO frame 00000018 written\n2026-11-12 10:00:00.000 INFO frame 00000019 written\n2026-11-12 10:00:00.000 INFO frame 00000020 written\n2026-11-12 10:00:00.000 INFO frame 00000021 written\n2026-11-12 10:00:00.000 INFO frame 00000022 written\n2026-11-12 10:00:00.000 INFO frame 00000023 written\n2026-11-12 10:00:00.000 INFO frame 00000024 written\n2026-11-12 10:00:00.000 INFO frame 00000025 written\n2026-11-12 10:00:00.000 INFO frame 00000026 written\n2026-11-12 10:00:00.000 INFO frame 00000027 written\n2026-11-12 10:00:00.000 INFO frame 00000028 written\n2026-11-12 10:00:00.000 INFO frame 00000029 written\n2026-11-12 10:00:00.000 INFO frame 00000030 written\n2026-11-12 10:00:00.000 INFO frame 00000031 written\n2026-11-12 10:00:00.000 INFO frame 00000032 written\n2026-11-12 10:00:00.000 INFO frame 00000033 written\n2026-11-12 10:00:00.000 INFO frame 00000034 written\n2026-11-12 10:00:00.000 INFO frame 00000035 written\n2026-11-12 10:00:00.000 INFO frame 00000036 written\n2026-11-12 10:00:00.000 INFO frame 00000037 written\n\u2026 1,568,892 bytes left out \u2026\n2026-11-12 10:00:00.000 INFO frame 00030209 written\n2026-11-12 10:00:00.000 INFO frame 00030210 written\n2026-11-12 10:00:00.000 INFO frame 00030211 written\n2026-11-12 10:00:00.000 INFO frame 00030212 written\n2026-11-12 10:00:00.000 INFO frame 00030213 written\n2026-11-12 10:00:00.000 INFO frame 00030214 written\n2026-11-12 10:00:00.000 INFO frame 00030215 written\n2026-11-12 10:00:00.000 INFO frame 00030216 written\n2026-11-12 10:00:00.000 INFO frame 00030217 written\n2026-11-12 10:00:00.000 INFO frame 00030218 written\n2026-11-12 10:00:00.000 INFO frame 00030219 written\n2026-11-12 10:00:00.000 INFO frame 00030220 written\n2026-11-12 10:00:00.000 INFO frame 00030221 written\n2026-11-12 10:00:00.000 INFO frame 00030222 written\n2026-11-12 10:00:00.000 INFO frame 00030223 written\n2026-11-12 10:00:00.000 INFO frame 00030224 written\n2026-11-12 10:00:00.000 INFO frame 00030225 written\n2026-11-12 10:00:00.000 INFO frame 00030226 written\n2026-11-12 10:00:00.000 INFO frame 00030227 written\n2026-11-12 10:00:00.000 INFO frame 00030228 written\n2026-11-12 10:00:00.000 INFO frame 00030229 written\n2026-11-12 10:00:00.000 INFO frame 00030230 written\n2026-11-12 10:00:00.000 INFO frame 00030231 written\n2026-11-12 10:00:00.000 INFO frame 00030232 written\n2026-11-12 10:00:00.000 INFO frame 00030233 written\n2026-11-12 10:00:00.000 INFO frame 00030234 written\n2026-11-12 10:00:00.000 INFO frame 00030235 written\n2026-11-12 10:00:00.000 INFO frame 00030236 written\n2026-11-12 10:00:00.000 INFO frame 00030237 written\n2026-11-12 10:00:00.000 INFO frame 00030238 written\n2026-11-12 10:00:00.000 INFO frame 00030239 written\n2026-11-12 10:00:00.000 INFO frame 00030240 written\n2026-11-12 10:00:00.000 INFO frame 00030241 written\n2026-11-12 10:00:00.000 INFO frame 00030242 written\n2026-11-12 10:00:00.000 INFO frame 00030243 written\n2026-11-12 10:00:00.000 INFO frame 00030244 written\n2026-11-12 10:00:00.000 INFO frame 00030245 written\n2026-11-12 10:00:00.000 INFO frame 00030246 written\n"
+      }
+    }
+  },
+  "skipped": [],
+  "warnings": []
+}
