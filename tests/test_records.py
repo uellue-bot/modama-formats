@@ -83,7 +83,7 @@ def test_the_extraction_keeps_the_values_as_found():
     d = Dataset(
         anchor="/x.dm4",
         members=("/x.dm4",),
-        type="application/x.dm4",
+        type="application/x.made-up-for-this-test",  # no collection names it
         extraction=extracted(
             original_metadata={
                 "Voltage": 300000.0,
@@ -109,7 +109,9 @@ def test_the_extraction_keeps_the_values_as_found():
         "identity": "abc123",
         "seconds": 0.123,
     }
-    assert rec["description"] == "kind x, lines 2; application/x.dm4, 1 file, 0 B, in /"
+    assert rec["description"] == (
+        "kind x, lines 2; application/x.made-up-for-this-test, 1 file, 0 B, in /"
+    )
 
 
 def test_a_failed_extraction_says_why():

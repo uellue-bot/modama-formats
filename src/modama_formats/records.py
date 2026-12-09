@@ -114,6 +114,19 @@ def readable(dataset: Dataset) -> list[str]:
     return [description(dataset), second] if second else [description(dataset)]
 
 
+def subjects(dataset: Dataset, names: Mapping[str, str]) -> list[str]:
+    """The format's display name and the extractor's subjects, de-duplicated, for extracted datasets only.
+
+    `names` is format_names() of the enabled formats; a format missing from it
+    is named by its id.
+    """
+    extracted = dataset.extraction.extracted if dataset.extraction else None
+    if extracted is None:
+        return []
+    name = names.get(dataset.format, dataset.format)
+    return list(dict.fromkeys([name, *extracted.subjects]))
+
+
 def timestamp(seconds: float) -> str:
     """UTC, to the second, as ISO 8601 with a Z: 2024-06-01T12:00:00Z."""
     return datetime.fromtimestamp(int(seconds), UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
