@@ -10,7 +10,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import cpus, extraction, identity, mimedb, selection
+from . import cpus, extraction, identity, mimedb, selection, tika
 from .formats import Format
 from .records import format_names, record
 from .walk import DEFAULT_THREADS, walk
@@ -168,6 +168,11 @@ def cmd_records(args) -> int:
     """
     if args.verbose:
         logging.getLogger("modama_formats").setLevel(logging.ERROR)
+    try:
+        tika_server = tika.from_environment()
+    except ValueError as e:
+        log.error("%s", e)
+        return 2
     threads = _threads()
     config, formats, _ = configure(args)
     log.info("%s", _budget(cpus.usable()))
@@ -194,6 +199,17 @@ def cmd_records(args) -> int:
             workers=_workers(),
             memory=_memory(),
         )
+    answers: dict[str, tika.Answer] = {}
+    if tika_server is not None:
+        root = os.path.abspath(args.path)
+        files = {
+            d.anchor: os.path.join(root, d.anchor.lstrip("/"))
+            for d in result.datasets
+            if not d.collapsed
+            and d.members in ((), (d.anchor,))
+            and tika.wanted(d.type)
+        }
+        answers = tika.ask_all(tika_server, files)
     warnings = result.all_warnings()
     # Everything in path order: one note per skipped entry and per warning, a note and a record per dataset
     NOTE, RECORD = 0, 1
@@ -211,7 +227,9 @@ def cmd_records(args) -> int:
         else:  # a single file by its MIME type: routine, counted, not noted
             note = None
             plain += 1
-        events.append((d.anchor, RECORD, (note, record(d, names))))
+        events.append(
+            (d.anchor, RECORD, (note, record(d, names, answers.get(d.anchor))))
+        )
         count += 1
     events.sort(key=lambda e: (e[0], e[1]))
     out = sys.stdout
@@ -229,6 +247,12 @@ def cmd_records(args) -> int:
             f"{count} records ({plain} single files by type), "
             f"{len(warnings)} warnings, {len(result.skipped)} skipped"
             + (f"; extraction identity {identity.short(current)}" if current else "")
+            + (
+                f"; Tika at {tika_server.url}: {len(answers)} files"
+                + (f", not reached ({tika_server.down})" if tika_server.down else "")
+                if tika_server is not None
+                else ""
+            )
         )
         out.write(_dump({"note": summary}, args.jsonl) + "\n")
     out.flush()

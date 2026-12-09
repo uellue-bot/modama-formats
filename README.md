@@ -54,6 +54,22 @@ exclude`, gitignore syntax). Environment variables: `MODAMA_FORMATS_EXTRACT_WORK
 `MODAMA_FORMATS_WALK_THREADS`. `modama-formats cpu-budget` shows what the workers
 would be on this machine.
 
+## Apache Tika
+
+With `MODAMA_FORMATS_TIKA_URL` naming a [Tika](https://tika.apache.org/) server,
+`records` also sends office documents and PDFs to it and adds its answer to the record
+as `tika` (its type, metadata, text, or the error). Our own extraction stays as it is.
+Without the setting, nothing is sent. A server that does not answer is reported once,
+and the records come without it.
+
+```bash
+docker run -d --rm -p 127.0.0.1:9998:9998 apache/tika:4.3.0-full
+MODAMA_FORMATS_TIKA_URL=http://127.0.0.1:9998 modama-formats records ~/data | less
+```
+
+The test against a real Tika server runs when `MODAMA_FORMATS_TIKA_TEST_URL` names
+one; the other Tika tests use a stand-in.
+
 ## Tests
 
 ```bash

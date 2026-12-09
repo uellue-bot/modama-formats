@@ -33,6 +33,7 @@ Fields without content are left out, so that a record shows what was found.
 | `text` | string | The file's text, as its format shows it (Markdown for office documents) |
 | `values` | object | Anything else extraction found, by name |
 | `extraction` | object | How extraction ran: `extractor` (the format), `identity` (of the installed code, see below), `seconds`, and `error` if it failed |
+| `tika` | object | What a Tika server said about the anchor, when one was asked (`MODAMA_FORMATS_TIKA_URL`; office documents and PDF): `type`, `metadata` (its keys for the file, without its own `tk:` keys), `text`, `embedded` (number of embedded files), `error` |
 | `warnings` | list of strings | What went wrong while recognising or reading it |
 
 The `identity` is a digest of the installed code that extracted: this package, the

@@ -119,10 +119,12 @@ def timestamp(seconds: float) -> str:
     return datetime.fromtimestamp(int(seconds), UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def record(dataset: Dataset, names: Mapping[str, str]) -> dict:
+def record(dataset: Dataset, names: Mapping[str, str], tika=None) -> dict:
     """The record of one dataset; `names` is format_names() of the enabled formats.
 
-    Fields without content are left out, so that a record shows what was found.
+    `tika` is what a Tika server said about the anchor (tika.Answer), if it was
+    asked. Fields without content are left out, so that a record shows what was
+    found.
     """
     rec: dict = {
         "schema": SCHEMA,
@@ -179,6 +181,8 @@ def record(dataset: Dataset, names: Mapping[str, str]) -> dict:
         }
         if extraction.error:
             rec["extraction"]["error"] = extraction.error
+    if tika is not None:
+        rec["tika"] = tika.as_record()
     if dataset.warnings:
         rec["warnings"] = list(dataset.warnings)
     return rec
