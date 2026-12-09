@@ -1,0 +1,67 @@
+{
+  "datasets": [
+    {
+      "anchor": "/example.toml",
+      "basis": "single file",
+      "collapsed": false,
+      "format": "common/toml",
+      "members": [
+        "/example.toml"
+      ],
+      "parent": null,
+      "parts": [],
+      "type": "application/toml",
+      "warnings": []
+    }
+  ],
+  "extractions": {
+    "/example.toml": {
+      "subjects": [],
+      "summary": [
+        "TOML Example",
+        "Tom Preston-Werner",
+        "1979-05-27T07:32:00-08:00",
+        "192.168.1.1",
+        "connection_max 5000",
+        "enabled true",
+        "10.0.0.1",
+        "eqdc10"
+      ],
+      "values": {
+        "mapped_metadata": {},
+        "original_metadata": {
+          "clients.data[1]": [
+            "gamma",
+            "delta"
+          ],
+          "clients.data[2]": [
+            1,
+            2
+          ],
+          "clients.hosts": [
+            "alpha",
+            "omega"
+          ],
+          "database.connection_max": 5000,
+          "database.enabled": true,
+          "database.ports": [
+            8001,
+            8001,
+            8002
+          ],
+          "database.server": "192.168.1.1",
+          "owner.dob": "1979-05-27T07:32:00-08:00",
+          "owner.name": "Tom Preston-Werner",
+          "servers.alpha.dc": "eqdc10",
+          "servers.alpha.ip": "10.0.0.1",
+          "servers.beta.dc": "eqdc10",
+          "servers.beta.ip": "10.0.0.2",
+          "title": "TOML Example"
+        },
+        "text": "# This is a TOML document.\n\ntitle = \"TOML Example\"\n\n[owner]\nname = \"Tom Preston-Werner\"\ndob = 1979-05-27T07:32:00-08:00 # First class dates\n\n[database]\nserver = \"192.168.1.1\"\nports = [ 8001, 8001, 8002 ]\nconnection_max = 5000\nenabled = true\n\n[servers]\n\n  # Indentation (tabs and/or spaces) is allowed but not required\n  [servers.alpha]\n  ip = \"10.0.0.1\"\n  dc = \"eqdc10\"\n\n  [servers.beta]\n  ip = \"10.0.0.2\"\n  dc = \"eqdc10\"\n\n[clients]\ndata = [ [\"gamma\", \"delta\"], [1, 2] ]\n\n# Line breaks are OK when inside arrays\nhosts = [\n  \"alpha\",\n  \"omega\"\n]\n"
+      }
+    }
+  },
+  "skipped": [],
+  "warnings": []
+}

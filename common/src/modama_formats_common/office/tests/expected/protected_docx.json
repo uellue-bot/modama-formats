@@ -1,0 +1,33 @@
+{
+  "datasets": [
+    {
+      "anchor": "/testWORD_protected_passtika.docx",
+      "basis": "OLE2 header, named as Office Open XML; common/docx: not application/vnd.openxmlformats-officedocument.wordprocessingml.document, no ZIP header",
+      "collapsed": false,
+      "format": "common/ole",
+      "members": [
+        "/testWORD_protected_passtika.docx"
+      ],
+      "parent": null,
+      "parts": [],
+      "type": "application/x-ole-storage",
+      "warnings": []
+    }
+  ],
+  "extractions": {
+    "/testWORD_protected_passtika.docx": {
+      "subjects": [],
+      "summary": [
+        "(encrypted)"
+      ],
+      "values": {
+        "mapped_metadata": {
+          "encrypted": true
+        },
+        "original_metadata": {}
+      }
+    }
+  },
+  "skipped": [],
+  "warnings": []
+}

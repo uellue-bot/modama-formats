@@ -1,0 +1,43 @@
+{
+  "datasets": [
+    {
+      "anchor": "/references.bib",
+      "basis": "single file",
+      "collapsed": false,
+      "format": "common/bibtex",
+      "members": [
+        "/references.bib"
+      ],
+      "parent": null,
+      "parts": [],
+      "type": "text/x-bibtex",
+      "warnings": []
+    }
+  ],
+  "extractions": {
+    "/references.bib": {
+      "subjects": [],
+      "summary": [
+        "entries 3",
+        "ascii",
+        "lines 22"
+      ],
+      "values": {
+        "mapped_metadata": {
+          "encoding": "ascii",
+          "entries": 3,
+          "keys": [
+            "example2024",
+            "example2025",
+            "example2026"
+          ],
+          "lines": 22
+        },
+        "original_metadata": {},
+        "text": "@article{example2024,\n\tauthor = {Example, A. and Example, B.},\n\ttitle = {A made-up result of 2024},\n\tjournal = {Journal of Examples},\n\tyear = {2024}\n}\n\n\n@article{example2025,\n\tauthor = {Example, A. and Example, B.},\n\ttitle = {A made-up result of 2025},\n\tjournal = {Journal of Examples},\n\tyear = {2025}\n}\n\n\n@article{example2026,\n\tauthor = {Example, A. and Example, B.},\n\ttitle = {A made-up result of 2026},\n\tjournal = {Journal of Examples},\n\tyear = {2026}\n}\n"
+      }
+    }
+  },
+  "skipped": [],
+  "warnings": []
+}
