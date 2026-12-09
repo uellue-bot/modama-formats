@@ -6,6 +6,7 @@ import socket
 import subprocess
 import sys
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -37,12 +38,18 @@ class StandIn(BaseHTTPRequestHandler):
     def do_PUT(self):
         length = int(self.headers["Content-Length"])
         self.server.received.append((self.path, self.rfile.read(length)))
-        body = json.dumps(self.server.answer).encode()
+        body = self.server.raw or json.dumps(self.server.answer).encode()
         self.send_response(self.server.status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        if self.server.trickle:  # one byte at a time, each within any socket timeout
+            for i in range(len(body)):
+                self.wfile.write(body[i : i + 1])
+                self.wfile.flush()
+                time.sleep(self.server.trickle)
+        else:
+            self.wfile.write(body)
 
     def log_message(self, *args):
         pass
@@ -52,6 +59,7 @@ class StandIn(BaseHTTPRequestHandler):
 def standin():
     server = ThreadingHTTPServer(("127.0.0.1", 0), StandIn)
     server.answer, server.status, server.received = ANSWER, 200, []
+    server.raw, server.trickle = b"", 0.0
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     yield server
@@ -118,15 +126,103 @@ def test_an_error_status(standin, tmp_path):
     assert tika.Server(url(standin)).ask(str(f)).error.startswith("Tika answered 422")
 
 
-def test_a_server_that_does_not_answer_is_asked_once(tmp_path):
-    server = tika.Server(f"http://127.0.0.1:{free_port()}")
-    files = {}
-    for name in ("a.pdf", "b.pdf"):
-        (tmp_path / name).write_bytes(b"%PDF")
-        files[name] = str(tmp_path / name)
-    answers = tika.ask_all(server, files)
-    assert server.down
+def pdfs(tmp_path, n: int) -> dict[str, str]:
+    out = {}
+    for i in range(n):
+        (tmp_path / f"{i}.pdf").write_bytes(b"%PDF")
+        out[f"{i}.pdf"] = str(tmp_path / f"{i}.pdf")
+    return out
+
+
+@pytest.mark.parametrize(
+    "address", ["http://127.0.0.1:{port}", "http://nonexistent.invalid:9998"]
+)
+def test_a_server_that_cannot_be_reached_is_tried_once(tmp_path, monkeypatch, address):
+    # Refused, or a name that does not resolve: the server, not the file
+    monkeypatch.setattr(tika, "WORKERS", 1)
+    server = tika.Server(address.format(port=free_port()))
+    tries = []
+    real = server._connect
+    monkeypatch.setattr(server, "_connect", lambda: tries.append(1) or real())
+    answers = tika.ask_all(server, pdfs(tmp_path, 3))
+    assert server.down and len(tries) == 1
     assert all(a.error.startswith("Tika not reached") for a in answers.values())
+
+
+@pytest.mark.parametrize(
+    "raw, error",
+    [
+        (b'{"a": 1}', "Tika's answer is not a list of objects"),
+        (b"[]", "Tika's answer is not a list of objects"),
+        (b"[1, 2]", "Tika's answer is not a list of objects"),
+        (b"not json", "Tika's answer cannot be read: JSONDecodeError"),
+        (b"[" * 100_000, "Tika's answer cannot be read: RecursionError"),
+    ],
+)
+def test_an_answer_of_another_shape_is_an_error_of_that_file(
+    standin, tmp_path, raw, error
+):
+    standin.raw = raw
+    server = tika.Server(url(standin))
+    (answer,) = tika.ask_all(server, pdfs(tmp_path, 1)).values()
+    assert answer.error == error
+    assert not server.down
+
+
+def test_an_exception_without_text(standin, tmp_path):
+    standin.answer = [{"Content-Type": "application/pdf", "tk:EXCEPTION:runtime": ""}]
+    (answer,) = tika.ask_all(tika.Server(url(standin)), pdfs(tmp_path, 1)).values()
+    assert answer.error == "" and answer.type == "application/pdf"
+
+
+def test_long_values_and_text_are_cut(standin, tmp_path, monkeypatch):
+    monkeypatch.setattr(tika, "MAX_TEXT", 10)
+    standin.answer = [
+        {"dc:title": "x" * 5000, "tk:content": "y" * 50, "list": list(range(2000))}
+    ]
+    (answer,) = tika.ask_all(tika.Server(url(standin)), pdfs(tmp_path, 1)).values()
+    assert answer.metadata["dc:title"] == "x" * 4096 + "…"
+    assert len(answer.metadata["list"]) == 1000
+    assert answer.text == "y" * 10 + "…"
+
+
+def test_an_answer_too_long(standin, tmp_path, monkeypatch):
+    monkeypatch.setattr(tika, "MAX_ANSWER", 100)
+    standin.answer = [{"tk:content": "z" * 1000}]
+    (answer,) = tika.ask_all(tika.Server(url(standin)), pdfs(tmp_path, 1)).values()
+    assert answer.error == "Tika's answer is over 100 bytes"
+
+
+def test_a_slow_answer_is_an_error_of_that_file_only(standin, tmp_path, monkeypatch):
+    # A byte every 0.2 s keeps any socket timeout from firing; the deadline per file does
+    monkeypatch.setattr(tika, "TIMEOUT", 1.0)
+    monkeypatch.setattr(tika, "WORKERS", 1)
+    standin.trickle = 0.2
+    server = tika.Server(url(standin))
+    started = time.monotonic()
+    answers = tika.ask_all(server, pdfs(tmp_path, 2))
+    assert time.monotonic() - started < 6
+    assert all(a.error == "Tika took longer than 1 s" for a in answers.values())
+    assert not server.down  # the next file is still sent
+    assert len(standin.received) == 2
+
+
+def test_a_symlink_is_not_followed(standin, tmp_path):
+    secret = tmp_path / "secret.key"
+    secret.write_text("private")
+    (tmp_path / "x.pdf").symlink_to(secret)
+    answer = tika.Server(url(standin)).ask(str(tmp_path / "x.pdf"))
+    assert answer.error.startswith("not sent to Tika")
+    assert standin.received == []
+
+
+def test_a_fifo_does_not_block(standin, tmp_path):
+    os.mkfifo(tmp_path / "x.pdf")
+    started = time.monotonic()
+    answer = tika.Server(url(standin)).ask(str(tmp_path / "x.pdf"))
+    assert time.monotonic() - started < 2
+    assert answer.error.startswith("not sent to Tika")
+    assert standin.received == []
 
 
 def test_a_large_file_is_not_sent(standin, tmp_path, monkeypatch):
