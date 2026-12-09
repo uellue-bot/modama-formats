@@ -7,7 +7,8 @@ it, which says what is where. The tree has the shape of Modama's storage (projec
 folders with session folders) and holds what the search's test queries ask about
 (modama: docs/search/examples.md): one person's decks on a topic in several versions,
 NumPy files of 2025 by several people, sessions at an instrument, holography data, a
-Python environment, a Zarr store, macOS AppleDouble files. The people are made up;
+Python environment, a Zarr store, macOS AppleDouble files; with modama-formats-em
+installed also DM3 and DM4 images and a Merlin acquisition. The people are made up;
 the file system's owner of every file is whoever runs this, so the people are named in
 the files' own metadata (author fields, header lines) and in the folder names.
 
@@ -26,7 +27,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-VERSION = 1  # raised when the tree changes, so that recorded results can name it
+VERSION = 2  # raised when the tree changes, so that recorded results can name it
 
 ADA, BEN, CLEO = "Ada Example", "Ben Sample", "Cleo Test"
 HERE = Path(__file__).parent
@@ -348,8 +349,55 @@ def build(root: Path) -> list[dict]:
         ADA,
     )
 
+    em(tree)
     tree.finish()
     return tree.entries
+
+
+def em(tree: Tree) -> None:
+    """Electron microscopy files, copied from modama-formats-em's test files when it is installed (E4, E5, E6)."""
+    try:
+        import modama_formats_em
+    except ImportError:
+        return
+    fixtures = Path(modama_formats_em.__file__).parent
+    dm = fixtures / "dm/tests/fixtures"
+    ben = "projects/thin-films/ben-sample/2025/dm"
+    copy(
+        tree,
+        dm / "cl_image_dm4/test-MonarcCL_mono-image.dm4",
+        f"{ben}/cathodoluminescence.dm4",
+        "2025-04-11T10:00:00",
+        "Gatan DM4 image (copied test file)",
+        BEN,
+    )
+    copy(
+        tree,
+        dm / "rgba_image_dm4/test-8.dm4",
+        f"{ben}/overview-rgb.dm4",
+        "2025-04-11T10:30:00",
+        "Gatan DM4 image (copied test file)",
+        BEN,
+    )
+    copy(
+        tree,
+        dm / "stem_image_dm3/test_STEM_image.dm3",
+        "projects/thin-films/cleo-test/2024/stem.dm3",
+        "2024-11-20T15:00:00",
+        "Gatan DM3 image (copied test file)",
+        CLEO,
+    )
+    merlin = fixtures / "merlin/tests/fixtures/single_frame"
+    session = "adhoc/spectra-300/session-2026-03-02/merlin"
+    for suffix in ("hdr", "mib"):
+        copy(
+            tree,
+            merlin / f"Single_1_Frame_CounterDepth_6_Rows_256.{suffix}",
+            f"{session}/scan_1.{suffix}",
+            "2026-03-02T14:00:00",
+            f"Merlin acquisition, {suffix} (copied test file)",
+            BEN,
+        )
 
 
 def main(argv: list[str] | None = None) -> int:

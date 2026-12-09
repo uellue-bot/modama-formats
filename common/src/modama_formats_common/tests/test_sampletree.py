@@ -69,3 +69,21 @@ def test_what_the_formats_see(built, mime_database):
         if d.type == "application/x-npy" and "/2025/" in a and "/scan/" not in a
     ]
     assert len(npy_2025) == 4
+
+
+def test_electron_microscopy_with_modama_formats_em(built, mime_database):
+    pytest.importorskip("modama_formats_em")
+    root, _ = built
+    from modama_formats import selection
+
+    formats = selection.enabled_formats(
+        selection.discover().values(), selection.Config()
+    )
+    found = {d.anchor: d for d in walk(str(root), formats).datasets}
+    assert sorted(a for a, d in found.items() if d.format == "em/dm4") == [
+        "/projects/thin-films/ben-sample/2025/dm/cathodoluminescence.dm4",
+        "/projects/thin-films/ben-sample/2025/dm/overview-rgb.dm4",
+    ]
+    merlin = found["/adhoc/spectra-300/session-2026-03-02/merlin/scan_1.hdr"]
+    assert merlin.format == "em/merlin"
+    assert len(merlin.members) == 2
