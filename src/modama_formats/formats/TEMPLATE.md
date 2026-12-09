@@ -1,5 +1,13 @@
 # Writing a format collection
 
+> **Out of date in parts.** This guide was written for Modama's prototype (branch
+> `crawler` of modama-rdm/modama). The layout, the `Format` interface, the rules for
+> what to read and keep, the fixtures and the checklist hold. What it says about the
+> process does not yet: paths under `python/crawler/`, OpenSpec changes,
+> `modama-chain browse` and the search stack, `dc:` fields (now the fields of
+> `docs/record.md`), and "crawl" for what is now a walk by `modama-formats records` or
+> an index. It will be rewritten with the new way of working.
+
 A collection is a directory with this layout; copy it and rename:
 
 ```

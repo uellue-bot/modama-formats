@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "modama-formats-common"
-description = "Common file formats for the modama crawler (images, Python data science, office, text, structured data): recognition and metadata extraction"
+description = "Common file formats for modama-formats (images, Python data science, office, text, structured data): recognition and metadata extraction"
 license = {file = "LICENSE"}
 requires-python = ">=3.14"
 version = "0.0.1.dev0"

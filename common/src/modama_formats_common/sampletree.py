@@ -76,6 +76,8 @@ def deck(tree: Tree, rel: str, when: str, title: str, slides: list[str], person:
     prs.core_properties.author = person
     prs.core_properties.title = title
     prs.core_properties.created = datetime.fromisoformat(when)
+    prs.core_properties.modified = datetime.fromisoformat(when)
+    prs.core_properties.last_modified_by = person
     first = prs.slides.add_slide(prs.slide_layouts[0])
     first.shapes.title.text = title
     first.placeholders[1].text = person
@@ -94,6 +96,8 @@ def document(tree: Tree, rel: str, when: str, title: str, text: str, person: str
     doc.core_properties.author = person
     doc.core_properties.title = title
     doc.core_properties.created = datetime.fromisoformat(when)
+    doc.core_properties.modified = datetime.fromisoformat(when)
+    doc.core_properties.last_modified_by = person
     doc.add_heading(title, 0)
     doc.add_paragraph(text)
     doc.save(tree.path(rel))
@@ -412,9 +416,35 @@ def main(argv: list[str] | None = None) -> int:
     root.mkdir(parents=True, exist_ok=True)
     entries = build(root)
     manifest = root.parent / "sampletree.json"
+    if manifest.exists():
+        print(f"{manifest} is replaced", file=sys.stderr)
+    try:
+        import modama_formats_em  # noqa: F401
+
+        em = True
+    except ImportError:
+        em = False
+    licences = (
+        "Made up for this tree: MIT. Copied test files keep their licence, stated beside"
+        " them in modama-formats-common"
+        + (
+            " and modama-formats-em (the DM and Merlin files: RosettaSciIO's,"
+            " GPL-3.0-or-later)"
+            if em
+            else ""
+        )
+        + "."
+    )
     manifest.write_text(
         json.dumps(
-            {"version": VERSION, "root": root.name, "entries": entries}, indent=2
+            {
+                "version": VERSION,
+                "root": root.name,
+                "with modama-formats-em": em,
+                "licences": licences,
+                "entries": entries,
+            },
+            indent=2,
         )
         + "\n"
     )

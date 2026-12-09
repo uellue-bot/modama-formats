@@ -226,15 +226,19 @@ def test_unreadable_path_fails(tmp_path):
     assert run.stdout == b""
 
 
+@pytest.mark.parametrize(
+    "setting",
+    [
+        "MODAMA_FORMATS_WALK_THREADS",
+        "MODAMA_FORMATS_EXTRACT_MEMORY",
+        "MODAMA_FORMATS_EXTRACT_WORKERS",
+    ],
+)
 @pytest.mark.parametrize("value", ["0", "many", "-1", "²"])
-def test_walk_threads_not_a_number_fails(tmp_path, value):
-    run = records(
-        "records",
-        str(tmp_path),
-        env={**os.environ, "MODAMA_FORMATS_WALK_THREADS": value},
-    )
+def test_a_setting_that_is_not_a_positive_number_fails(tmp_path, setting, value):
+    run = records("records", str(tmp_path), env={**os.environ, setting: value})
     assert run.returncode == 2
-    assert b"MODAMA_FORMATS_WALK_THREADS" in run.stderr
+    assert setting.encode() in run.stderr
     assert b"Traceback" not in run.stderr and run.stdout == b""
 
 
@@ -318,3 +322,33 @@ def test_dataset_warnings_are_reported_without_verbose(tmp_path):
         if n.startswith("/broken.zarr: application/x-zarr by zarr/zarr")
     )
     assert warning < recognised
+
+
+# With modama-formats-em installed too, as in a deployment
+
+
+def test_a_dropped_type_claimed_by_another_collection(tmp_path):
+    # em/k2is drops the name's type of a text notes.gtg, and common/text, after it,
+    # claims the file with em's reason in its basis
+    pytest.importorskip("modama_formats_em")
+    (tmp_path / "notes.gtg").write_text("hello\n")
+    run = records("records", "--verbose", str(tmp_path))
+    assert run.returncode == 0, run.stderr
+    assert notes(run.stdout)[0] == (
+        "/notes.gtg: text/plain by common/text 1, basis: single file, typed by "
+        "its content; em/k2is: not application/x.dm-gtg, no DM header"
+    )
+
+
+def test_the_records_command_shows_the_tags(tmp_path):
+    em = pytest.importorskip("modama_formats_em")
+    from pathlib import Path
+
+    capture52 = Path(em.__file__).parent / "k2is/tests/fixtures/capture52"
+    shutil.copytree(capture52, tmp_path / "k2is")
+    run = shell(f"{sys.executable} -m modama_formats records {tmp_path / 'k2is'} | cat")
+    assert run.returncode == 0, run.stderr
+    (rec,) = recs(run.stdout)
+    assert rec["description"].startswith("IMAGING, SCANNING, STEM NANOPROBE, 300kV")
+    assert rec["metadata"]["Acquisition.Device.Active Size (pixels)"] == [1920, 1792]
+    assert rec["files"] == 9  # the tag file and its 8 sector files

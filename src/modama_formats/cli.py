@@ -80,11 +80,18 @@ def _workers() -> int | None:
     value = os.environ.get("MODAMA_FORMATS_EXTRACT_WORKERS")
     if not value:
         return None
-    if not value.isdigit() or int(value) < 1:
+    if _positive(value) is None:
         log.error(
             "MODAMA_FORMATS_EXTRACT_WORKERS must be a positive integer: %r", value
         )
         raise SystemExit(2)
+    return int(value)
+
+
+def _positive(value: str) -> int | None:
+    """The value as a positive integer of ASCII digits, else None ("²" is a digit to str.isdigit, not to int)."""
+    if not (value.isascii() and value.isdigit()) or int(value) < 1:
+        return None
     return int(value)
 
 
@@ -131,7 +138,14 @@ def cmd_cpu_budget(args) -> int:
 def _memory() -> int:
     """MODAMA_FORMATS_EXTRACT_MEMORY, in MiB, as bytes; or the default."""
     value = os.environ.get("MODAMA_FORMATS_EXTRACT_MEMORY")
-    return int(value) << 20 if value else extraction.MEMORY
+    if not value:
+        return extraction.MEMORY
+    if _positive(value) is None:
+        log.error(
+            "MODAMA_FORMATS_EXTRACT_MEMORY must be a positive number of MiB: %r", value
+        )
+        raise SystemExit(2)
+    return int(value) << 20
 
 
 def _threads() -> int:

@@ -11,18 +11,21 @@ Status: early. The code comes from Modama's prototype of a file system crawler (
 ## Try it
 
 ```bash
-pip install -e . -e common       # Python 3.14; the core and the common formats
-modama-formats records ~/data | less
+pip install -e . -e 'common[test]'   # Python 3.14; the core, the common formats, and what the sample tree writes with
+modama-formats records --verbose ~/data | less
 ```
 
 `records` walks the tree below the path, recognises the datasets and prints one record
 per dataset as JSON, indented and in path order. `--verbose` adds notes on how each
 dataset was recognised and what went wrong, in the same stream, before the record they
-concern; `--jsonl` prints one line per record for programs. Nothing is written
-anywhere. The record's fields are described in [docs/record.md](docs/record.md).
+concern, and keeps progress lines off the screen; without it they go to standard error,
+so add `2>/dev/null` when you read the records in `less`. `--jsonl` prints one line per
+record for programs. Nothing is written to the tree; a temporary MIME database is built
+in the system's temporary folder and removed at the end. The record's fields are
+described in [docs/record.md](docs/record.md).
 
 ```bash
-modama-formats records --verbose ~/data | less
+modama-formats records ~/data 2>/dev/null | less
 modama-formats records --jsonl ~/data | jq -r 'select(.format) | .path'
 modama-formats records --select core,zarr ~/data   # only these collections
 ```
@@ -64,7 +67,7 @@ and the records come without it.
 
 ```bash
 docker run -d --rm -p 127.0.0.1:9998:9998 apache/tika:4.3.0-full
-MODAMA_FORMATS_TIKA_URL=http://127.0.0.1:9998 modama-formats records ~/data | less
+MODAMA_FORMATS_TIKA_URL=http://127.0.0.1:9998 modama-formats records --verbose ~/data | less
 ```
 
 The test against a real Tika server runs when `MODAMA_FORMATS_TIKA_TEST_URL` names
@@ -90,7 +93,9 @@ pip install -e '.[test]' -e 'common[test]'
 pytest
 ```
 
-Two tests are skipped unless modama-formats-em is installed too, as in a deployment.
+Some tests are skipped unless their prerequisite is there, and say which: modama-formats-em
+installed (as in a deployment), `modama-formats` on `PATH`, a Tika server named by
+`MODAMA_FORMATS_TIKA_TEST_URL`.
 
 ## Licence
 
