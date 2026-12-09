@@ -29,7 +29,7 @@ import os
 import signal
 import time
 
-from modama_crawler.formats import DIRECTORY, Collection, Dataset, Extracted, Format
+from modama_formats.formats import DIRECTORY, Collection, Dataset, Extracted, Format
 
 time.sleep(float(os.environ.get("STANDIN_IMPORT_SLEEP", "0")))
 

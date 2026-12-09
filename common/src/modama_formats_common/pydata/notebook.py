@@ -9,7 +9,7 @@ import os
 from collections import Counter
 
 import nbformat
-from modama_crawler.formats.values import textual
+from modama_formats.formats.values import textual
 
 from .values import Walk, no_readahead
 

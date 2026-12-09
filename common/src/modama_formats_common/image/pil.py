@@ -2,7 +2,7 @@
 
 from contextlib import contextmanager
 
-from modama_crawler.formats import Extracted
+from modama_formats.formats import Extracted
 
 from .flat import entries, headline, opened, plain
 

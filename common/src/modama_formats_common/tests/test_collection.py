@@ -1,6 +1,6 @@
 """The collection is installed under its name and holds the formats of its parts."""
 
-from modama_crawler.selection import discover
+from modama_formats.selection import discover
 
 import modama_formats_common
 

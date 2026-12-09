@@ -7,7 +7,7 @@ header and its variables").
 """
 
 import scipy.io
-from modama_crawler.formats.values import textual
+from modama_formats.formats.values import textual
 
 from . import hdf5
 from .values import MAX_ENTRIES, Walk, no_readahead

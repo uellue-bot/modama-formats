@@ -9,7 +9,7 @@ is pinned exactly for it (pyproject.toml).
 import zipfile
 from typing import BinaryIO
 
-from modama_crawler.formats.values import textual
+from modama_formats.formats.values import textual
 from numpy.lib import format as npformat
 from numpy.lib._format_impl import _read_array_header
 

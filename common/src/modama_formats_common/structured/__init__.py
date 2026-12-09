@@ -20,7 +20,7 @@ from pathlib import Path
 
 import defusedxml.ElementTree as ET
 import yaml
-from modama_crawler.formats import (
+from modama_formats.formats import (
     Collection,
     Dataset,
     Directory,

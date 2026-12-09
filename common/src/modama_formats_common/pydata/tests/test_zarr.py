@@ -12,8 +12,8 @@ from pathlib import Path
 import numpy
 import pytest
 import zarr
-from modama_crawler.formats import zarr as core_zarr
-from modama_crawler.walk import walk
+from modama_formats.formats import zarr as core_zarr
+from modama_formats.walk import walk
 
 from modama_formats_common.pydata import values, zarrstore
 

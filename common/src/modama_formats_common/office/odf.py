@@ -13,7 +13,7 @@ user-defined field (`meta:value-type`); values not suitable for text
 from collections.abc import Iterator
 from zipfile import ZipFile
 
-from modama_crawler.formats import Extracted
+from modama_formats.formats import Extracted
 
 from .common import ENCRYPTED, headline, kept, local, opened, part, text
 

@@ -16,8 +16,8 @@ import time
 from pathlib import Path
 
 import pytest
-from modama_crawler import extraction, files, inspection
-from modama_crawler.formats import (
+from modama_formats import extraction, files, inspection
+from modama_formats.formats import (
     NOT_INSPECTED,
     Collection,
     Dataset,
@@ -25,8 +25,8 @@ from modama_crawler.formats import (
     Entry,
     Format,
 )
-from modama_crawler.inspection import Inspector
-from modama_crawler.walk import walk
+from modama_formats.inspection import Inspector
+from modama_formats.walk import walk
 
 
 def entry_of(path, mime="application/octet-stream"):
@@ -298,9 +298,9 @@ STOPPED = """
 import signal, sys, tempfile, threading
 from pathlib import Path
 sys.path.insert(0, {tests!r})
-from modama_crawler import mimedb, selection
-from modama_crawler.formats import Collection
-from modama_crawler.walk import walk
+from modama_formats import mimedb, selection
+from modama_formats.formats import Collection
+from modama_formats.walk import walk
 import test_inspection
 database = Path(tempfile.mkdtemp(dir={scratch!r}))
 mimedb.build(selection.discover().values(), database)

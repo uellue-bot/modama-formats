@@ -14,7 +14,7 @@ from collections.abc import Iterator
 from html.parser import HTMLParser
 
 import yaml
-from modama_crawler.formats.values import textual
+from modama_formats.formats.values import textual
 
 from ..yamldoc import documents
 

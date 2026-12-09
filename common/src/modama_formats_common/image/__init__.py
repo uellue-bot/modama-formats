@@ -11,7 +11,7 @@ format: no light reader gives their header comments (lean 4).
 import os
 from collections.abc import Iterable
 
-from modama_crawler.formats import Collection, Dataset, Directory, Extracted, Format
+from modama_formats.formats import Collection, Dataset, Directory, Extracted, Format
 
 from . import pil, svg, tiff
 

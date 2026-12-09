@@ -5,7 +5,7 @@ defines the part of the collection it contributes; the crawler's pytest plugin
 tests each part on its own (formats/TEMPLATE.md).
 """
 
-from modama_crawler.formats import Collection
+from modama_formats.formats import Collection
 
 from . import image, office, pydata, structured, text
 

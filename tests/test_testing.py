@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-ONE_LINER = "from modama_crawler.testing import test_coverage, test_fixture, test_manifest  # noqa: F401\n"
+ONE_LINER = "from modama_formats.testing import test_coverage, test_fixture, test_manifest  # noqa: F401\n"
 XML = """<?xml version="1.0"?>
 <mime-info xmlns='http://www.freedesktop.org/standards/shared-mime-info'>
   <mime-type type="application/x.thr">
@@ -36,7 +36,7 @@ def write_collection(root: Path, *, extra_glob: str = "", manifest: str = MANIFE
             """
             from pathlib import Path
 
-            from modama_crawler.formats import Collection
+            from modama_formats.formats import Collection
 
             COLLECTION = Collection("thr", [], mime_files=(Path(__file__).parent / "thr.xml",))
             """
@@ -142,7 +142,7 @@ EXTRACTOR = """
 import os
 from pathlib import Path
 
-from modama_crawler.formats import Collection, Dataset, Extracted, Format
+from modama_formats.formats import Collection, Dataset, Extracted, Format
 
 
 class Thr(Format):
@@ -229,7 +229,7 @@ def test_a_reproducers_error_is_not_recorded(pytester, extracting, monkeypatch):
     assert expected.read_text() == before
 
 
-# The bytes a piece of work reads (modama_crawler.testing.bytes_read), the one
+# The bytes a piece of work reads (modama_formats.testing.bytes_read), the one
 # helper of every collection's tests (code review of zarr-stores, S4)
 
 
@@ -237,7 +237,7 @@ def test_bytes_read_when_the_counter_gains_a_digit(monkeypatch):
     # The kernel adds a read of /proc/self/io to rchar after it; the helper must
     # take off that very read, not another one, whose text may be a byte shorter
     # (1 in 1,200,000 runs: one byte too many)
-    from modama_crawler.testing import bytes_read
+    from modama_formats.testing import bytes_read
 
     counter = [99_985]
 
@@ -251,7 +251,7 @@ def test_bytes_read_when_the_counter_gains_a_digit(monkeypatch):
 
 
 def test_bytes_read_counts_what_the_work_reads(tmp_path):
-    from modama_crawler.testing import bytes_read
+    from modama_formats.testing import bytes_read
 
     (tmp_path / "f").write_bytes(b"\0" * 10_000)
     _, read = bytes_read(lambda: (tmp_path / "f").read_bytes())

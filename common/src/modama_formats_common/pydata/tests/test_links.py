@@ -13,16 +13,16 @@ from pathlib import Path
 import h5py
 import numpy
 import pytest
-from modama_crawler import extraction, inspection
-from modama_crawler import walk as walk_module
-from modama_crawler.formats import (
+from modama_formats import extraction, inspection
+from modama_formats import walk as walk_module
+from modama_formats.formats import (
     NOT_INSPECTED,
     WANTED_TWICE,
     Collection,
     Dataset,
     Format,
 )
-from modama_crawler.walk import walk
+from modama_formats.walk import walk
 
 from modama_formats_common.pydata import Hdf5Links, links
 
@@ -246,7 +246,7 @@ def test_the_folder_is_listed_once_and_no_target_opened(
 
 
 def test_a_listing_gives_the_same_answer_every_time(scan):
-    from modama_crawler import files
+    from modama_formats import files
 
     answers = []
     for _ in range(3):
@@ -533,7 +533,7 @@ def test_a_corrupt_master_is_a_final_result(collection_tests, scan):
 def test_an_error_of_our_own_code_is_not_final(scan, monkeypatch):
     # Second code review, nit: only h5py's errors are a final result; ours raise,
     # and the inspection's outcome "failed" is tried again next crawl
-    from modama_crawler import files
+    from modama_formats import files
 
     def broken(file, virtual=False):
         raise KeyError("a bug of ours")
@@ -555,7 +555,7 @@ def test_one_group_of_many_links(collection_tests, tmp_path):
         for i in range(20_000):  # in the root group, the last the walk sees
             f[f"l{i:06d}"] = h5py.ExternalLink("d1.h5", "/data")
     h5(tmp_path / "d1.h5")
-    from modama_crawler import files
+    from modama_formats import files
 
     with files.Counted(files.regular(str(tmp_path / "m.h5"))) as f:
         assert links.listed(f)["cut"]
@@ -604,7 +604,7 @@ def test_a_member_that_does_not_answer_at_extraction(
 ):
     # Second code review, S1: a temporary read error fails the extraction, to be
     # tried again next crawl (extractor-identity D9), not stored as `not_read`
-    from modama_crawler import files
+    from modama_formats import files
 
     d = datasets(collection_tests, scan)["scan_master.h5"]
     fmt = next(f for f in collection_tests.collection.formats if f.id == d.format)
@@ -665,14 +665,14 @@ def test_a_listing_that_times_out(collection_tests, scan, monkeypatch):
 
 
 def test_recognition_in_a_process_of_its_own_ends_cleanly(scan):
-    command = Path(sys.executable).parent / "modama-crawler"
+    command = Path(sys.executable).parent / "modama-formats"
     done = subprocess.run(
         [str(command), "records", str(scan)],
         check=False,
         capture_output=True,
         text=True,
         timeout=300,
-        env={**os.environ, "MODAMA_CRAWLER_CONFIG": ""},
+        env={**os.environ, "MODAMA_FORMATS_CONFIG": ""},
     )
     assert done.returncode == 0, done.stderr
     assert "scan_master.h5" in done.stdout

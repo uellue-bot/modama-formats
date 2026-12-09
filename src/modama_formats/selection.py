@@ -148,7 +148,7 @@ def fingerprint(
     """
     formats = list(formats)
     dists = packages_distributions()
-    packages = {"modama_crawler"} | {
+    packages = {"modama_formats"} | {
         type(f).__module__.partition(".")[0] for f in formats
     }
     h = hashlib.sha256()

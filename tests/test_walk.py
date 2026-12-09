@@ -12,11 +12,10 @@ from pathlib import Path
 
 import pytest
 from conftest import interrupted
-from modama_crawler import cli
-from modama_crawler.formats import DIRECTORY, Collection, Dataset, Format
-from modama_crawler.store import previous, start_run, store
-from modama_crawler.testing import collection_tests_for
-from modama_crawler.walk import walk
+from modama_formats import cli
+from modama_formats.formats import DIRECTORY, Collection, Dataset, Format
+from modama_formats.testing import collection_tests_for
+from modama_formats.walk import walk
 
 
 class Series(Format):
@@ -79,8 +78,8 @@ def test_parent_sees_child_result(tmp_path):
 
 
 def test_collapsed_directory_is_not_entered(tmp_path, monkeypatch):
-    import modama_crawler.walk as walk_module
-    from modama_crawler.formats import Directory
+    import modama_formats.walk as walk_module
+    from modama_formats.formats import Directory
 
     classified, read = [], []
     real_detect, real_read = walk_module.mime.detect_with_tie, Directory.read
@@ -126,27 +125,6 @@ class Stated(Series):
 
     def collapsed_state(self, path):
         return Path(path, "deep", "er", "state").read_text()
-
-
-def test_a_file_deep_below_a_collapsed_directory_changes(conn, tmp_path):
-    # crawl spec, "A collapsed directory is stamped with what its format reads
-    # below it" (Format.collapsed_state; change zarr-stores, 319): also when the
-    # folder is taken over
-    formats = Collection("t", [Stated(), Bundle()]).formats
-    (tmp_path / "boring" / "deep" / "er").mkdir(parents=True)
-    (tmp_path / "boring" / "COLLAPSE").write_text("")
-    state = tmp_path / "boring" / "deep" / "er" / "state"
-    state.write_text("one")
-    first = walk(tmp_path, formats)
-    store(conn, first, {}, start_run(conn, str(tmp_path)), "r1")
-    with open(state, "r+") as f:  # in place: no folder's listing changes
-        f.write("two")
-    second = walk(tmp_path, formats, previous=previous(conn, "r1"))
-    assert second.unchanged == 2  # / and /boring taken over
-    (before,) = [d for d in first.datasets if d.collapsed]
-    (after,) = [d for d in second.datasets if d.collapsed]
-    assert before.stamp != after.stamp
-    assert second.listings["/boring"] == first.listings["/boring"]
 
 
 class Failing(Series):
@@ -238,7 +216,7 @@ def test_unreadable_entries_are_skipped_and_logged(tmp_path, caplog):
     (tmp_path / "secret").chmod(0)
     (tmp_path / "locked.txt").chmod(0)
     try:
-        with caplog.at_level(logging.INFO, logger="modama_crawler.walk"):
+        with caplog.at_level(logging.INFO, logger="modama_formats.walk"):
             result = walk(tmp_path, FORMATS)
     finally:
         (tmp_path / "secret").chmod(0o700)
@@ -270,7 +248,7 @@ def test_symlinks_and_special_files_are_skipped_and_logged(tmp_path, caplog):
             seen.extend(e.kind for e in d.entries)
             return []
 
-    with caplog.at_level(logging.INFO, logger="modama_crawler.walk"):
+    with caplog.at_level(logging.INFO, logger="modama_formats.walk"):
         result = walk(tmp_path, [Spy()])
     assert [d.anchor for d in result.datasets] == ["/target.txt"]
     assert set(seen) == {"file", "dir"}
@@ -382,7 +360,7 @@ def _fixture_tests_modules() -> list[str]:
 def test_one_thread_against_many_on_the_fixture_trees(
     tests_module, mime_database, tmp_path, monkeypatch
 ):
-    import modama_crawler.walk as walk_module
+    import modama_formats.walk as walk_module
 
     ct = collection_tests_for(importlib.import_module(tests_module))
     formats = [f for c in mime_database.values() for f in c.formats]
@@ -408,47 +386,8 @@ def test_one_thread_against_many_on_the_fixture_trees(
     assert _whole(walk(tmp_path, formats, threads=16)) == _whole(one)
 
 
-def test_many_threads_with_the_last_crawls_state(conn, tmp_path, monkeypatch):
-    import modama_crawler.walk as walk_module
-
-    if os.geteuid() == 0:
-        pytest.skip("root lists every directory")
-    root = tmp_path / "data"
-    for d in ("a/b/c", "x/y", "x/private", "r"):
-        (root / d).mkdir(parents=True)
-    for d in ("a", "a/b", "a/b/c", "x", "x/y", "r"):
-        for name in ("1.txt", "2.txt"):
-            (root / d / name).write_text(name)
-    (root / "r" / "unread").write_bytes(b"\0")  # no name a glob decides: read
-
-    def open_(path, *args, **kwargs):
-        # the read of the detection, not detect_with_tie itself, which falls back (listing-errors D6)
-        if path.endswith("/unread"):
-            raise PermissionError(13, "Permission denied", path)
-        return open(path, *args, **kwargs)
-
-    # The state the review fixes added: an unlistable directory, a listing to retry
-    monkeypatch.setattr(walk_module.mime, "open", open_, raising=False)
-    os.chmod(root / "x" / "private", 0)
-    try:
-        result = walk(root, FORMATS, threads=16)
-        # The first crawl with one thread leaves the same result, so the same stored state
-        assert _whole(walk(root, FORMATS, threads=1)) == _whole(result)
-        store(conn, result, {}, start_run(conn, str(root)), "r1")
-        (root / "a" / "b" / "c" / "1.txt").write_text("changed, three levels down")
-        stored = previous(conn, "r1")
-        one = walk(root, FORMATS, previous=stored, threads=1)
-        many = walk(root, FORMATS, previous=stored, threads=16)
-    finally:
-        os.chmod(root / "x" / "private", 0o755)
-    assert one.unchanged == 2  # /x and /x/y; /a/b/c, /a/b, /a, /r and / again
-    assert one.listings["/x/private"].digest == walk_module.UNLISTABLE
-    assert one.listings["/r"].retry and not one.listings["/x"].retry
-    assert _whole(many) == _whole(one)
-
-
 def test_a_limit_on_reads_in_flight(tmp_path, monkeypatch):
-    import modama_crawler.walk as walk_module
+    import modama_formats.walk as walk_module
 
     for i in range(50):
         (tmp_path / f"f{i}").write_bytes(b"\0")  # no name a glob decides: read
@@ -473,7 +412,7 @@ def test_a_limit_on_reads_in_flight(tmp_path, monkeypatch):
 
 def test_a_matching_process_that_dies(mime_database, tmp_path, monkeypatch, caplog):
     # The OOM killer, say: the walk goes on and its result is the same
-    import modama_crawler.walk as walk_module
+    import modama_formats.walk as walk_module
 
     formats = [f for c in mime_database.values() for f in c.formats]
     for i in range(20):
@@ -507,9 +446,9 @@ def test_a_matching_process_that_dies(mime_database, tmp_path, monkeypatch, capl
 INTERRUPTED_WALK = """
 import sys, time
 from pathlib import Path
-from modama_crawler import mimedb, selection
-from modama_crawler.formats import DIRECTORY, Collection, Format
-from modama_crawler.walk import walk
+from modama_formats import mimedb, selection
+from modama_formats.formats import DIRECTORY, Collection, Format
+from modama_formats.walk import walk
 
 class Waiting(Format):
     type = "x/waiting"
@@ -541,9 +480,9 @@ def test_ctrl_c_during_the_walk_is_quiet(tmp_path):
 
 
 def test_the_number_of_threads_is_a_setting(monkeypatch):
-    monkeypatch.delenv("MODAMA_CRAWLER_WALK_THREADS", raising=False)
+    monkeypatch.delenv("MODAMA_FORMATS_WALK_THREADS", raising=False)
     assert cli._threads() == 32
-    monkeypatch.setenv("MODAMA_CRAWLER_WALK_THREADS", "4")
+    monkeypatch.setenv("MODAMA_FORMATS_WALK_THREADS", "4")
     assert cli._threads() == 4
 
 
@@ -593,7 +532,7 @@ def test_a_walk_started_below_the_root(mime_database, tmp_path):
 
 
 def test_subfolders_are_not_entered(tmp_path, monkeypatch):
-    import modama_crawler.walk as walk_module
+    import modama_formats.walk as walk_module
 
     listed, classified = [], []
     real_names, real_detect = walk_module._names, walk_module.mime.detect_with_tie
@@ -623,8 +562,8 @@ def test_subfolders_are_not_entered(tmp_path, monkeypatch):
 
 
 def test_a_folder_inside_a_collapsed_tree(tmp_path, monkeypatch):
-    import modama_crawler.walk as walk_module
-    from modama_crawler.formats import Directory
+    import modama_formats.walk as walk_module
+    from modama_formats.formats import Directory
 
     classified, read = [], []
     real_detect, real_read = walk_module.mime.detect_with_tie, Directory.read

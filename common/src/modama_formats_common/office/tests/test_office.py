@@ -11,10 +11,10 @@ from functools import partial
 from pathlib import Path
 
 import pytest
-from modama_crawler.formats import Dataset, Extracted, Extraction
-from modama_crawler.records import description
-from modama_crawler.testing import bytes_read, recognise
-from modama_crawler.walk import walk
+from modama_formats.formats import Dataset, Extracted, Extraction
+from modama_formats.records import description
+from modama_formats.testing import bytes_read, recognise
+from modama_formats.walk import walk
 
 from modama_formats_common.office import ole, pdf
 from modama_formats_common.office.common import MAX_PART, OverBudget

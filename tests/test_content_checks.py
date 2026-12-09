@@ -9,19 +9,16 @@ import re
 from pathlib import Path
 
 import pytest
-from modama_crawler import mime, mimedb
-from modama_crawler.cli import crawl_tree
-from modama_crawler.formats import Collection, Dataset, Entry, Format, run_post
-from modama_crawler.formats import Directory as Dir
-from modama_crawler.records import description
-from modama_crawler.selection import Config
-from modama_crawler.store import start_run
-from modama_crawler.walk import walk
+from modama_formats import mime, mimedb
+from modama_formats.formats import Collection, Dataset, Entry, Format, run_post
+from modama_formats.formats import Directory as Dir
+from modama_formats.records import description
+from modama_formats.walk import walk
 
 TAGS = "application/x.test-tags"
 NOTE = "test/tags: not application/x.test-tags, no TAGS header"
 PNG = b"\x89PNG\r\n\x1a\n" + bytes(32)
-TEMPLATE = Path(__file__).parents[1] / "src/modama_crawler/formats/TEMPLATE.md"
+TEMPLATE = Path(__file__).parents[1] / "src/modama_formats/formats/TEMPLATE.md"
 XML = """<?xml version="1.0"?>
 <mime-info xmlns='http://www.freedesktop.org/standards/shared-mime-info'>
   <mime-type type="application/x.test-tags">
@@ -429,43 +426,6 @@ def test_not_of_type_is_refused_in_the_pre_order_call_and_for_another_entry(tmp_
 
 
 # A dropped type lasts until the file or the rules change
-
-
-def crawl(conn, root):
-    result, _, _ = crawl_tree(
-        conn, start_run(conn, str(root)), str(root), formats(Tags()), Config(), "r1"
-    )
-    return result
-
-
-def datestamps(conn):
-    return dict(conn.execute("SELECT identifier, datestamp FROM records").fetchall())
-
-
-def test_a_second_crawl_of_an_unchanged_directory(conn, tmp_path):
-    root = tmp_path / "data"
-    root.mkdir()
-    (root / "notes.tags").write_text("hello\n")
-    first = by_anchor(crawl(conn, root))["/notes.tags"]
-    stamps = datestamps(conn)
-    Tags.calls = 0
-    result = crawl(conn, root)
-    # Taken over: no format called, no file of it read (walk.py, D5)
-    assert (result.unchanged, Tags.calls) == (1, 0)
-    second = by_anchor(result)["/notes.tags"]
-    assert (first.type, first.basis) == ("text/plain", f"single file; {NOTE}")
-    assert (second.type, second.basis) == (first.type, first.basis)
-    assert datestamps(conn) == stamps
-
-
-def test_the_file_is_replaced_by_one_of_the_type(conn, tmp_path):
-    root = tmp_path / "data"
-    root.mkdir()
-    (root / "notes.tags").write_text("hello\n")
-    crawl(conn, root)
-    (root / "notes.tags").write_bytes(b"TAGS, now with the header")
-    d = by_anchor(crawl(conn, root))["/notes.tags"]
-    assert (d.type, d.basis) == (TAGS, "single file")
 
 
 # The example in formats/TEMPLATE.md runs as written

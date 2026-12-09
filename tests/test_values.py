@@ -5,7 +5,7 @@ import time
 
 import numpy as np
 import pytest
-from modama_crawler.formats.values import MAX_CHARS, MAX_ITEMS, credential, textual
+from modama_formats.formats.values import MAX_CHARS, MAX_ITEMS, credential, textual
 
 
 def test_a_large_list():

@@ -13,8 +13,8 @@ Word documents and presentations (rendered).
 from collections.abc import Iterable
 from pathlib import Path
 
-from modama_crawler import mime
-from modama_crawler.formats import Collection, Dataset, Directory, Entry, Format
+from modama_formats import mime
+from modama_formats.formats import Collection, Dataset, Directory, Entry, Format
 
 from . import odf, ole, ooxml, pdf, rendered
 

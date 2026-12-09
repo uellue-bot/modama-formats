@@ -4,7 +4,7 @@ import time
 from dataclasses import replace
 
 import pytest
-from modama_crawler.formats import (
+from modama_formats.formats import (
     DIRECTORY,
     BudgetExceeded,
     Collection,
@@ -16,7 +16,7 @@ from modama_crawler.formats import (
     run_post,
     run_pre,
 )
-from modama_crawler.testing import bytes_read
+from modama_formats.testing import bytes_read
 
 
 def entry(name, mime="text/plain", kind="file", mtime=1.0, uid=7):

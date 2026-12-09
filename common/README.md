@@ -40,11 +40,11 @@ Common file formats for the modama crawler (`python/crawler/`), as the format co
 | Python scripts (`pydata`) | the core's `text/x-python`, `text/x-python3` (`common/python`, `common/python3`) | `ast`, never run: shebang, docstring, dunder names, imports |
 | Pickles `.pkl`, `.pickle` (`pydata`) | `application/x-python-pickle`, by its start (`common/pickle`) | the protocol; never unpickled |
 
-Each area (`image`, `pydata`, `office`, `text`, `structured`) is a subpackage added by its own change, with one import and one entry in `PARTS` in `src/modama_formats_common/__init__.py`, and its rows here. The YAML loader of every area is `src/modama_formats_common/yamldoc.py`: PyYAML's safe loader, with keys and plain values as the file writes them. Credentials are left out by the shared check `modama_crawler.formats.values.credential`.
+Each area (`image`, `pydata`, `office`, `text`, `structured`) is a subpackage added by its own change, with one import and one entry in `PARTS` in `src/modama_formats_common/__init__.py`, and its rows here. The YAML loader of every area is `src/modama_formats_common/yamldoc.py`: PyYAML's safe loader, with keys and plain values as the file writes them. Credentials are left out by the shared check `modama_formats.formats.values.credential`.
 
 ## Values and units: what the file says
 
-The principles of `python/modama-formats-em/README.md`, "Values and units: what the driver says", hold here too: an extractor shows what the file or its reader says, without editorializing (no rounding, no unit guessed or converted); what the file says comes first, every entry minus a skip list per format, never a list of wanted entries; values not suitable for text (too large, binary) are left out by the one check every collection shares, `modama_crawler.formats.values.textual`. The checklist for writing a format is `python/crawler/src/modama_crawler/formats/TEMPLATE.md`.
+The principles of `python/modama-formats-em/README.md`, "Values and units: what the driver says", hold here too: an extractor shows what the file or its reader says, without editorializing (no rounding, no unit guessed or converted); what the file says comes first, every entry minus a skip list per format, never a list of wanted entries; values not suitable for text (too large, binary) are left out by the one check every collection shares, `modama_formats.formats.values.textual`. The checklist for writing a format is `python/crawler/src/modama_formats/formats/TEMPLATE.md`.
 
 ## Setup and tests
 
@@ -59,7 +59,7 @@ About 25 s and 320 MB of temporary files. The crawler's README has every suite a
 to run them side by side with other coding agents (`python/crawler/README.md`,
 "Running tests").
 
-Each area is a subpackage of `src/modama_formats_common/` with its MIME rules, fixtures and tests, written as `python/crawler/src/modama_crawler/formats/TEMPLATE.md` describes; the crawler's pytest plugin runs them. Fixtures are public test data with their licence and source in `fixtures.toml`, or generated at test time.
+Each area is a subpackage of `src/modama_formats_common/` with its MIME rules, fixtures and tests, written as `python/crawler/src/modama_formats/formats/TEMPLATE.md` describes; the crawler's pytest plugin runs them. Fixtures are public test data with their licence and source in `fixtures.toml`, or generated at test time.
 
 ## Licence
 

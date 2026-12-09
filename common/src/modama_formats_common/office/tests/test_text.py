@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 from docx import Document
-from modama_crawler.records import dc_metadata, format_names
+from modama_formats.records import readable
 from PIL import Image
 from pptx import Presentation
 from pptx.util import Inches
@@ -331,7 +331,7 @@ def test_a_part_with_a_doctype(collection_tests, tmp_path):
     assert docx.mapped["bytes read"] > 0
     assert docx.mapped["large document text"] is False
     assert docx.original["core.title"] == "My Title"
-    second = dc_metadata(docx.dataset, format_names([]))["description"][1]
+    second = readable(docx.dataset)[1]
     assert "core.title: My Title" in second.splitlines()
 
 
@@ -382,6 +382,6 @@ def test_an_ordinary_document(collection_tests, tmp_path):
 @pytest.mark.parametrize("fixture", ["word_docx", "powerpoint_pptx"])
 def test_the_record_shows_the_text(collection_tests, tmp_path, fixture):
     d = described(collection_tests, fixture, tmp_path)
-    first, second = dc_metadata(d.dataset, format_names([]))["description"]
+    first, second = readable(d.dataset)
     assert first == d.description
     assert second == d.extracted.values["text"]

@@ -4,10 +4,10 @@ from dataclasses import dataclass, replace
 from functools import partial
 from pathlib import Path
 
-from modama_crawler.formats import Dataset, Extracted, Extraction
-from modama_crawler.records import description
-from modama_crawler.testing import CollectionTests, bytes_read
-from modama_crawler.walk import walk
+from modama_formats.formats import Dataset, Extracted, Extraction
+from modama_formats.records import description
+from modama_formats.testing import CollectionTests, bytes_read
+from modama_formats.walk import walk
 
 
 @dataclass
@@ -15,7 +15,7 @@ class Described:
     dataset: Dataset
     extracted: Extracted | None
     description: str
-    bytes_read: int  # by the extractor (modama_crawler.testing.bytes_read)
+    bytes_read: int  # by the extractor (modama_formats.testing.bytes_read)
 
     @property
     def original(self) -> dict:

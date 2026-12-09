@@ -21,8 +21,8 @@ import re
 from collections.abc import Iterator
 
 from defusedxml import DefusedXmlException, ElementTree
-from modama_crawler.formats import Extracted
-from modama_crawler.formats.values import textual
+from modama_formats.formats import Extracted
+from modama_formats.formats.values import textual
 
 from .common import ENCRYPTED, OverBudget, headline, kept, opened
 

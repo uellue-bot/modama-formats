@@ -14,8 +14,8 @@ from pathlib import Path
 import h5py
 import nbformat
 import numpy
-from modama_crawler.testing import bytes_read
-from modama_crawler.walk import walk
+from modama_formats.testing import bytes_read
+from modama_formats.walk import walk
 
 from modama_formats_common.pydata import notebook, values
 

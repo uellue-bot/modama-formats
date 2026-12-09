@@ -19,8 +19,8 @@ from dataclasses import dataclass, field
 
 import h5py
 import numpy
-from modama_crawler import files
-from modama_crawler.formats.values import MAX_CHARS
+from modama_formats import files
+from modama_formats.formats.values import MAX_CHARS
 from numpy.lib.format import dtype_to_descr
 
 from . import links

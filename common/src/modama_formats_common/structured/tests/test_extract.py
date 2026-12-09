@@ -11,8 +11,8 @@ from random import Random
 
 import pytest
 import yaml
-from modama_crawler.formats import Dataset
-from modama_crawler.records import build
+from modama_formats.formats import Dataset
+from modama_formats.records import readable
 
 from modama_formats_common.structured import LIMIT
 from modama_formats_common.structured.entries import MAX_ENTRIES
@@ -493,7 +493,7 @@ def test_a_simulations_parameter_file(collection_tests, tmp_path):
     content = json.dumps(document, indent=2)
     d = one(collection_tests, tmp_path, "params.json", content)
     assert text_of(d) == content
-    record = build(d.dataset, {})[1]["description"]
+    record = readable(d.dataset)
     assert record[1] == content
 
 

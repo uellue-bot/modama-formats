@@ -5,9 +5,9 @@ A real collection names its tests after its spec's scenarios.
 
 from pathlib import Path
 
-from modama_crawler.formats.skeleton import MAX_HEADER
-from modama_crawler.testing import bytes_read, recognise
-from modama_crawler.walk import walk
+from modama_formats.formats.skeleton import MAX_HEADER
+from modama_formats.testing import bytes_read, recognise
+from modama_formats.walk import walk
 
 
 def extracted(ct, tree: Path):
@@ -45,7 +45,7 @@ def test_a_header_over_the_read_limit_is_skipped(
 ):
     # TEMPLATE.md, "A file that is not of its name's type": a file it cannot read,
     # or may not read further, is skipped, and the format goes on with the next
-    from modama_crawler.formats.skeleton import Acquisition
+    from modama_formats.formats.skeleton import Acquisition
 
     tree = collection_tests.materialise("acquisition", tmp_path)
     for ext in (".skh", ".skf"):

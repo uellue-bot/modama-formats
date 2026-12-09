@@ -1,7 +1,7 @@
 """What a format may read of each file (spec recognition, change read-limit-per-file), one test per scenario."""
 
-from modama_crawler.formats import Collection, Dataset, Format
-from modama_crawler.walk import walk
+from modama_formats.formats import Collection, Dataset, Format
+from modama_formats.walk import walk
 
 KIB = 1024
 MIB = 1024 * KIB

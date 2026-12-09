@@ -92,7 +92,7 @@ class Extraction:
 
     extractor: str  # the format id
     identity: (
-        str  # the extractor identity of the installation (modama_crawler.identity)
+        str  # the extractor identity of the installation (modama_formats.identity)
     )
     stamp: str  # the dataset's stamp when it ran
     extracted: Extracted | None = None  # None: failed, or nothing to extract

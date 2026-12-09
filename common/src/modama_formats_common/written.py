@@ -18,8 +18,8 @@ import os
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from modama_crawler.extraction import MAX_STRING
-from modama_crawler.formats.values import credential_line
+from modama_formats.extraction import MAX_STRING
+from modama_formats.formats.values import credential_line
 
 # Characters of the text: one stored string (design D3)
 TEXT = MAX_STRING

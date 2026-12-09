@@ -2,8 +2,8 @@
 
 from collections import Counter
 
-from modama_crawler.formats import Extracted
-from modama_crawler.formats.values import textual
+from modama_formats.formats import Extracted
+from modama_formats.formats.values import textual
 
 # At most this much of a file is read (spec formats/image, "SVG metadata is the
 # root's attributes and what is not the drawing"); the descriptive elements

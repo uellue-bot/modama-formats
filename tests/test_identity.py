@@ -13,13 +13,12 @@ import sys
 import time
 from pathlib import Path
 
-from conftest import CRAWLER, shell
-from modama_crawler import identity
+from modama_formats import identity
 
 # The site directories in argv count as site-packages, as an index install's would
 COMPUTE = """
 import json, site, sys
-from modama_crawler import identity
+from modama_formats import identity
 extra = sys.argv[1:]
 for d in extra:
     site.addsitedir(d)
@@ -111,14 +110,14 @@ def test_a_dependency_installed_from_a_repository(tmp_path):
 
 
 def test_a_package_on_pythonpath_shadows_an_installed_one(tmp_path):
-    # python-dotenv is installed with the crawler; its import name is dotenv
-    pkg = package(tmp_path / "path", "dotenv", "A = 1\n")
+    # pyxdg is installed with modama-formats; its import name is xdg
+    pkg = package(tmp_path / "path", "xdg", "A = 1\n")
     before = computed(tmp_path / "cwd", pythonpath=tmp_path / "path")
     (pkg / "__init__.py").write_text("A = 2\n")
     after = computed(tmp_path / "cwd", pythonpath=tmp_path / "path")
     assert (
-        before["ingredients"]["distributions"]["python-dotenv"]
-        == after["ingredients"]["distributions"]["python-dotenv"]
+        before["ingredients"]["distributions"]["pyxdg"]
+        == after["ingredients"]["distributions"]["pyxdg"]
     )
     assert before["identity"] != after["identity"]
 
@@ -167,9 +166,9 @@ def test_a_console_script_and_python_m_give_the_same_identity(tmp_path):
     # Review of the code, 2: the timer starts crawls with -m, people the console script
     tree = tmp_path / "empty"
     tree.mkdir()
-    script = Path(sys.executable).parent / "modama-crawler"
+    script = Path(sys.executable).parent / "modama-formats"
     shown = []
-    for command in ([str(script)], [sys.executable, "-m", "modama_crawler"]):
+    for command in ([str(script)], [sys.executable, "-m", "modama_formats"]):
         run = subprocess.run(
             [*command, "records", "--verbose", str(tree)],
             cwd="/",
@@ -189,8 +188,8 @@ def test_a_changed_limit_does_not_count(tmp_path):
     before = computed(tmp_path / "cwd")
     after = computed(
         tmp_path / "cwd",
-        MODAMA_CRAWLER_EXTRACT_MEMORY="400",
-        MODAMA_CRAWLER_EXTRACT_WORKERS="2",
+        MODAMA_FORMATS_EXTRACT_MEMORY="400",
+        MODAMA_FORMATS_EXTRACT_WORKERS="2",
         OMP_NUM_THREADS="4",
     )
     assert before["identity"] == after["identity"]
@@ -204,25 +203,6 @@ WARNING = (
 )
 
 
-def test_a_distribution_installed_from_a_path_without_source_found(
-    tmp_path, conn, env, tree
-):
-    site = tmp_path / "site"
-    distribution(site, "nosource", "1.0", url=(tmp_path / "gone").as_uri())
-    assert computed(tmp_path / "cwd", site)["warnings"] == [WARNING]
-    # The crawl's report and log: a site directory added at start-up
-    (tmp_path / "custom").mkdir()
-    (tmp_path / "custom" / "sitecustomize.py").write_text(
-        f"import site\nsite.addsitedir({str(site)!r})\n"
-    )
-    run = shell(
-        f"{CRAWLER} crawl --root {tree}",
-        {**env, "PYTHONPATH": str(tmp_path / "custom")},
-    )
-    assert run.returncode == 0, run.stderr
-    assert f"WARNING {WARNING}\n" in run.stderr
-
-
 # What changed between two identities (design D6), and the cost
 
 
@@ -233,7 +213,7 @@ def test_the_wording_of_each_difference():
         "source": {
             "modama_formats_em/dm/__init__.py": "a",
             "modama_formats_em/dm/dm.xml": "b",
-            "modama_crawler/records.py": "c",
+            "modama_formats/records.py": "c",
         },
     }
     after = {
@@ -242,7 +222,7 @@ def test_the_wording_of_each_difference():
         "source": {
             "modama_formats_em/dm/__init__.py": "a",
             "modama_formats_em/dm/dm.xml": "b2",
-            "modama_crawler/records.py": "c",
+            "modama_formats/records.py": "c",
         },
     }
     assert identity.differences(before, "x", after) == [
@@ -252,7 +232,7 @@ def test_the_wording_of_each_difference():
         "rosettasciio 0.15.0 -> 0.16.0",
         "source of modama_formats_em.dm changed",
     ]
-    after["source"]["modama_crawler/records.py"] = "c2"
+    after["source"]["modama_formats/records.py"] = "c2"
     assert identity.differences(before, "x", after)[-1] == "and 1 more"
     assert identity.differences(None, "4", after) == [
         'earlier identity "4", ingredients unknown'
@@ -263,8 +243,8 @@ def test_computed_in_under_a_second():
     started = time.monotonic()
     ingredients, _ = identity.ingredients()
     assert time.monotonic() - started < 1
-    assert "modama_crawler/identity.py" in ingredients["source"]
-    assert "modama_crawler/tests/conftest.py" not in ingredients["source"]
+    assert "modama_formats/identity.py" in ingredients["source"]
+    assert "modama_formats/tests/conftest.py" not in ingredients["source"]
     assert (
         identity.short(identity.digest(ingredients))
         == identity.digest(ingredients)[:12]

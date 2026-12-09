@@ -13,8 +13,8 @@ import os
 from collections.abc import Iterable
 from pathlib import Path, PurePath
 
-from modama_crawler.formats import Collection, Dataset, Directory, Extracted, Format
-from modama_crawler.formats.values import credential, textual
+from modama_formats.formats import Collection, Dataset, Directory, Extracted, Format
+from modama_formats.formats.values import credential, textual
 
 HERE = Path(__file__).parent
 HEADER = "application/x.skeleton-header"

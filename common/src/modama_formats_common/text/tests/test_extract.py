@@ -7,10 +7,10 @@ import time
 from pathlib import Path
 
 import pytest
-from modama_crawler.formats import Collection, Dataset, Extraction, Format
-from modama_crawler.records import build
-from modama_crawler.testing import bytes_read
-from modama_crawler.walk import walk
+from modama_formats.formats import Collection, Dataset, Extraction, Format
+from modama_formats.records import readable
+from modama_formats.testing import bytes_read
+from modama_formats.walk import walk
 
 from modama_formats_common import text
 from modama_formats_common.text import head
@@ -34,7 +34,7 @@ def written(tmp_path: Path, name: str, content: str | bytes) -> Path:
 
 
 def extraction_reads(path: Path, fmt: str) -> int:
-    """Bytes the extraction of path reads (modama_crawler.testing.bytes_read)."""
+    """Bytes the extraction of path reads (modama_formats.testing.bytes_read)."""
     extracted(path, fmt)  # once first: imports read files too
     return bytes_read(lambda: extracted(path, fmt))[1]
 
@@ -517,7 +517,7 @@ def test_a_note_in_a_session_folder(tmp_path):
     assert found.values["text"] == INFO
     assert found.summary == ["ascii", "lines 4"]
     d = Dataset(anchor="/info.txt", extraction=Extraction("common/text", "", "", found))
-    assert build(d, {})[1]["description"][1] == INFO
+    assert readable(d)[1] == INFO
 
 
 def test_windows_line_ends_and_a_byte_order_mark(tmp_path):

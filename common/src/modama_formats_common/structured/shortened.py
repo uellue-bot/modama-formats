@@ -10,7 +10,7 @@ and 200 characters, then 1 item and 80 characters.
 
 import json
 
-from modama_crawler.formats.values import MAX_ITEMS, SECRET_VALUE, credential, textual
+from modama_formats.formats.values import MAX_ITEMS, SECRET_VALUE, credential, textual
 
 from .. import written
 from .entries import MAX_VISITS, plain

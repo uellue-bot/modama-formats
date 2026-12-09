@@ -7,9 +7,9 @@ import time
 from contextlib import suppress
 from fnmatch import fnmatchcase
 
-from modama_crawler import extraction
-from modama_crawler.formats import Directory, Entry
-from modama_crawler.formats.values import MAX_ITEMS, credential, textual
+from modama_formats import extraction
+from modama_formats.formats import Directory, Entry
+from modama_formats.formats.values import MAX_ITEMS, credential, textual
 
 # A walk over a file's entries (HDF5 objects, .npz members) stops at the
 # storage's limit of entries per dict, which would cut the rest anyway; after

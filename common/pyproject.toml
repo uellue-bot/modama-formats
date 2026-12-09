@@ -10,7 +10,7 @@ requires-python = ">=3.14"
 version = "0.0.1.dev0"
 dependencies = [
     # Each part adds the libraries it reads its formats with
-    "modama-crawler",
+    "modama-formats",
     # pydata: h5py for HDF5, NeXus, HyperSpy and MATLAB 7.3; nbformat for
     # notebooks; SciPy for MATLAB 4 and 5 (matfile_version, whosmat); NumPy
     # pinned exactly for its private numpy.lib._format_impl._read_array_header,

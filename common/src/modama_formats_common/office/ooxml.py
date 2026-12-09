@@ -20,7 +20,7 @@ and a vector's size and base type; values not suitable for text
 from collections.abc import Callable, Iterator
 from zipfile import ZipFile
 
-from modama_crawler.formats import Extracted
+from modama_formats.formats import Extracted
 
 from . import rendered
 from .common import MAX_PART, headline, kept, local, opened, part, text

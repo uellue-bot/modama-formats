@@ -8,7 +8,7 @@ from functools import partial
 
 import pytest
 import standin
-from modama_crawler import cli, cpus, extraction, selection
+from modama_formats import cli, cpus, extraction, selection
 
 
 def machine(
@@ -127,8 +127,8 @@ def test_the_running_machine():
 
 @pytest.fixture
 def records(tmp_path, monkeypatch):
-    """Run `modama-crawler records` on a tree of `*.stand` files with the stand-in formats; returns the datasets."""
-    monkeypatch.delenv("MODAMA_CRAWLER_EXTRACT_WORKERS", raising=False)
+    """Run `modama-formats records` on a tree of `*.stand` files with the stand-in formats; returns the datasets."""
+    monkeypatch.delenv("MODAMA_FORMATS_EXTRACT_WORKERS", raising=False)
     calls = tmp_path / "calls"
     formats = standin.collection(calls).formats
     monkeypatch.setattr(
@@ -159,7 +159,7 @@ def records(tmp_path, monkeypatch):
 def test_an_extractor_that_loads_numpy(records, monkeypatch):
     # 256 MiB of address space: enough with one OpenBLAS thread (about 143 MB),
     # not with OpenBLAS's default of one thread per CPU on 8 CPUs (about 430 MB)
-    monkeypatch.setenv("MODAMA_CRAWLER_EXTRACT_MEMORY", "256")
+    monkeypatch.setenv("MODAMA_FORMATS_EXTRACT_MEMORY", "256")
     extracted = records({"a.stand": "threads"})["/a.stand"]
     assert extracted.error is None
     assert extracted.extracted.values["threads"] == 1
@@ -167,7 +167,7 @@ def test_an_extractor_that_loads_numpy(records, monkeypatch):
 
 def test_a_replacement_worker(records, monkeypatch):
     monkeypatch.setattr(extraction, "TASKS_PER_WORKER", 1)
-    monkeypatch.setenv("MODAMA_CRAWLER_EXTRACT_WORKERS", "1")
+    monkeypatch.setenv("MODAMA_FORMATS_EXTRACT_WORKERS", "1")
     by_anchor = records({"a.stand": "threads", "b.stand": "threads"})
     values = [by_anchor[a].extracted.values for a in ("/a.stand", "/b.stand")]
     assert values[0]["pid"] != values[1]["pid"]
@@ -185,7 +185,7 @@ def test_the_crawlers_environment_is_restored(records, monkeypatch):
 
 def test_set_below_the_count(tmp_path, monkeypatch, records):
     machine(tmp_path / "machine", monkeypatch, affinity=48)
-    monkeypatch.setenv("MODAMA_CRAWLER_EXTRACT_WORKERS", "2")
+    monkeypatch.setenv("MODAMA_FORMATS_EXTRACT_WORKERS", "2")
     assert cli._budget(cpus.usable()).startswith("CPU budget: 2 worker processes")
     pools = spy_pools(monkeypatch)
     records({"a.stand": "ok a"})
@@ -194,7 +194,7 @@ def test_set_below_the_count(tmp_path, monkeypatch, records):
 
 def test_set_above_the_count(tmp_path, monkeypatch, records):
     machine(tmp_path / "machine", monkeypatch, affinity=8)
-    monkeypatch.setenv("MODAMA_CRAWLER_EXTRACT_WORKERS", "12")
+    monkeypatch.setenv("MODAMA_FORMATS_EXTRACT_WORKERS", "12")
     pools = spy_pools(monkeypatch)
     records({"a.stand": "ok a"})
     assert pools == {"walk": 12, "extraction": 12}
@@ -239,10 +239,10 @@ def test_the_log_line_counted(tmp_path, monkeypatch, records, caplog):
 
 def test_the_log_line_set(tmp_path, monkeypatch, records, caplog):
     machine(tmp_path / "machine", monkeypatch, affinity=8)
-    monkeypatch.setenv("MODAMA_CRAWLER_EXTRACT_WORKERS", "2")
+    monkeypatch.setenv("MODAMA_FORMATS_EXTRACT_WORKERS", "2")
     records({"a.stand": "ok a"})
     assert (
-        "CPU budget: 2 worker processes, 1 math thread each; set by MODAMA_CRAWLER_EXTRACT_WORKERS;"
+        "CPU budget: 2 worker processes, 1 math thread each; set by MODAMA_FORMATS_EXTRACT_WORKERS;"
         " 8 CPUs usable (affinity 8, no quota)"
     ) in caplog.messages
 
@@ -257,7 +257,7 @@ def test_the_log_line_on_the_dev_server_says_the_cap(tmp_path, monkeypatch):
 def test_records_verbose_has_no_budget_line(tmp_path):
     (tmp_path / "notes.txt").write_text("hello\n")
     run = subprocess.run(
-        [sys.executable, "-m", "modama_crawler", "records", "--verbose", str(tmp_path)],
+        [sys.executable, "-m", "modama_formats", "records", "--verbose", str(tmp_path)],
         capture_output=True,
         check=False,
         timeout=120,
@@ -266,7 +266,7 @@ def test_records_verbose_has_no_budget_line(tmp_path):
     assert b"CPU budget:" not in run.stderr
     # and without --verbose it is there, as typed
     plain = subprocess.run(
-        [sys.executable, "-m", "modama_crawler", "records", str(tmp_path)],
+        [sys.executable, "-m", "modama_formats", "records", str(tmp_path)],
         capture_output=True,
         check=False,
         timeout=120,
@@ -276,7 +276,7 @@ def test_records_verbose_has_no_budget_line(tmp_path):
 
 def test_explained_in_a_container_with_a_quota(tmp_path, monkeypatch, capsys):
     machine(tmp_path, monkeypatch, affinity=8, cpu_max="400000 100000")
-    monkeypatch.delenv("MODAMA_CRAWLER_EXTRACT_WORKERS", raising=False)
+    monkeypatch.delenv("MODAMA_FORMATS_EXTRACT_WORKERS", raising=False)
     assert cli.main(["cpu-budget"]) == 0
     out = capsys.readouterr().out.splitlines()
     assert (
@@ -284,50 +284,27 @@ def test_explained_in_a_container_with_a_quota(tmp_path, monkeypatch, capsys):
         == "CPU budget: 4 worker processes, 1 math thread each; 4 CPUs usable (affinity 8, quota 4)"
     )
     assert "  override: none" in out
-    assert any(line.startswith("  MODAMA_CRAWLER_EXTRACT_WORKERS=N ") for line in out)
+    assert any(line.startswith("  MODAMA_FORMATS_EXTRACT_WORKERS=N ") for line in out)
     assert "  cgroup v2: yes; CPU quota: 4 CPUs (cpu.max of the own cgroup)" in out
 
 
 @pytest.mark.parametrize("value", ["-1", "0", "abc", "1.5"])
 def test_a_setting_that_is_not_a_positive_integer(monkeypatch, caplog, value):
     # Hallway test 2026-11-12: -1 was obeyed, 0 ignored, abc a traceback
-    monkeypatch.setenv("MODAMA_CRAWLER_EXTRACT_WORKERS", value)
+    monkeypatch.setenv("MODAMA_FORMATS_EXTRACT_WORKERS", value)
     with pytest.raises(SystemExit) as stopped:
         cli.main(["cpu-budget"])
     assert stopped.value.code == 2
     assert (
-        f"MODAMA_CRAWLER_EXTRACT_WORKERS must be a positive integer: {value!r}"
+        f"MODAMA_FORMATS_EXTRACT_WORKERS must be a positive integer: {value!r}"
         in caplog.messages
     )
-
-
-def test_a_crawl_logs_its_budget_and_restores_the_environment(
-    conn, env, tree, monkeypatch, caplog
-):
-    # Review 2026-11-12, finding 8: the crawl itself, not only `records`
-    monkeypatch.delenv("MODAMA_CRAWLER_EXTRACT_WORKERS", raising=False)
-    monkeypatch.setenv("OMP_NUM_THREADS", "4")
-    monkeypatch.delenv("OPENBLAS_NUM_THREADS", raising=False)
-    assert cli.main(["crawl", "--root", str(tree)]) == 0
-    assert any(m.startswith("CPU budget: ") for m in caplog.messages)
-    assert os.environ["OMP_NUM_THREADS"] == "4"
-    assert "OPENBLAS_NUM_THREADS" not in os.environ
-
-
-def test_a_malformed_setting_leaves_no_run(conn, env, tree, monkeypatch):
-    # Review 2026-11-12, finding 1: it exited after the run was recorded, which then stayed "running"
-    monkeypatch.setenv("MODAMA_CRAWLER_EXTRACT_WORKERS", "abc")
-    with pytest.raises(SystemExit) as stopped:
-        cli.main(["crawl", "--root", str(tree)])
-    assert stopped.value.code == 2
-    conn.commit()
-    assert conn.execute("SELECT count(*) FROM crawl_runs").fetchone() == (0,)
 
 
 def test_a_fractional_quota_is_explained(tmp_path, monkeypatch, capsys):
     # The crawler's pools are I/O-bound: rounded up (decided 2026-11-12, D2)
     machine(tmp_path, monkeypatch, affinity=8, cpu_max="250000 100000")
-    monkeypatch.delenv("MODAMA_CRAWLER_EXTRACT_WORKERS", raising=False)
+    monkeypatch.delenv("MODAMA_FORMATS_EXTRACT_WORKERS", raising=False)
     assert cli.main(["cpu-budget"]) == 0
     out = capsys.readouterr().out.splitlines()
     assert (

@@ -1,4 +1,4 @@
-"""Usage: python -m modama_crawler {crawl,serve,records}. See cli.py."""
+"""Usage: python -m modama_formats {crawl,serve,records}. See cli.py."""
 
 import sys
 

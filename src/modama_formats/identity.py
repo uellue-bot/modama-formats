@@ -225,7 +225,7 @@ def short(identity: str | None) -> str:
 
 
 def _module(path: str) -> str:
-    """The module a source file belongs to: `modama_crawler/records.py` -> `modama_crawler.records`."""
+    """The module a source file belongs to: `modama_formats/records.py` -> `modama_formats.records`."""
     parts = path.split("/")
     if parts[-1].endswith(".py"):
         stem = parts[-1].removesuffix(".py")

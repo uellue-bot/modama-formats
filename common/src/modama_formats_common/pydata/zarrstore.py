@@ -26,8 +26,8 @@ import os
 import stat
 from collections.abc import Callable, Iterator
 
-from modama_crawler.formats import REFUSED
-from modama_crawler.formats.values import textual
+from modama_formats.formats import REFUSED
+from modama_formats.formats.values import textual
 
 from ..structured.entries import of_data
 from .values import MAX_OBJECTS, ZSPY, Walk, headline, hyperspy, matches

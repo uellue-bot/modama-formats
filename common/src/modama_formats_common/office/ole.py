@@ -18,7 +18,7 @@ text (common.kept).
 
 from datetime import datetime
 
-from modama_crawler.formats import Extracted
+from modama_formats.formats import Extracted
 
 from .common import ENCRYPTED, headline, kept, opened
 

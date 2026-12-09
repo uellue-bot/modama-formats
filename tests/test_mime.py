@@ -2,9 +2,9 @@ import errno
 import gzip
 
 import pytest
-from modama_crawler import mime
-from modama_crawler.mime import detect, detect_with_tie
-from modama_crawler.testing import bytes_read
+from modama_formats import mime
+from modama_formats.mime import detect, detect_with_tie
+from modama_formats.testing import bytes_read
 
 PNG = b"\x89PNG\r\n\x1a\n" + bytes(32)
 BINARY = bytes(range(256))

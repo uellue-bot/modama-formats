@@ -3,10 +3,10 @@
 from pathlib import Path
 
 import pytest
-from modama_crawler import mime, mimedb, selection
-from modama_crawler.formats import Collection
-from modama_crawler.mime import detect, detect_with_tie
-from modama_crawler.walk import walk
+from modama_formats import mime, mimedb, selection
+from modama_formats.formats import Collection
+from modama_formats.mime import detect, detect_with_tie
+from modama_formats.walk import walk
 
 PNG = b"\x89PNG\r\n\x1a\n" + bytes(32)
 

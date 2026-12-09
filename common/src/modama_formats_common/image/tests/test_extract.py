@@ -10,9 +10,9 @@ from xml.etree.ElementTree import ParseError
 import numpy as np
 import pytest
 import tifffile
-from modama_crawler import extraction
-from modama_crawler.testing import bytes_read, recognise
-from modama_crawler.walk import walk
+from modama_formats import extraction
+from modama_formats.testing import bytes_read, recognise
+from modama_formats.walk import walk
 from PIL import Image
 
 from modama_formats_common import image

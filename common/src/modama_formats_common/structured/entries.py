@@ -13,7 +13,7 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Iterator
 from datetime import date, time
 
-from modama_crawler.formats.values import credential, textual
+from modama_formats.formats.values import credential, textual
 
 log = logging.getLogger(__name__)
 

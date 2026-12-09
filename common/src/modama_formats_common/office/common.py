@@ -8,7 +8,7 @@ from typing import BinaryIO
 from zipfile import ZipFile
 
 from defusedxml import ElementTree
-from modama_crawler.formats.values import textual
+from modama_formats.formats.values import textual
 
 # Python sizes a file's buffer from st_blksize, 1 MiB on NFS; the readers here
 # seek between small pieces (a ZIP's central directory and a few members, a

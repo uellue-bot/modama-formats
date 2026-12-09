@@ -7,7 +7,7 @@ import os
 from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager, suppress
 
-from modama_crawler.formats.values import textual
+from modama_formats.formats.values import textual
 
 # A buffer of NFS's read size, readahead off: the readers read headers in small
 # pieces and seek, and Python's default buffer on NFS is 1 MiB, refilled at

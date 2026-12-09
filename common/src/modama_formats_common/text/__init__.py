@@ -12,9 +12,9 @@ import re
 from collections.abc import Iterable
 from dataclasses import replace
 
-from modama_crawler import mime
-from modama_crawler.formats import Collection, Dataset, Directory, Extracted, Format
-from modama_crawler.formats.values import credential
+from modama_formats import mime
+from modama_formats.formats import Collection, Dataset, Directory, Extracted, Format
+from modama_formats.formats.values import credential
 
 from .. import written
 from . import head, markup

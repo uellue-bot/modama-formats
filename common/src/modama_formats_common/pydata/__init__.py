@@ -15,9 +15,9 @@ from collections.abc import Iterable
 from dataclasses import replace
 from pathlib import Path
 
-from modama_crawler.formats import Collection, Dataset, Directory, Extracted, Format
-from modama_crawler.formats.zarr import READ_LIMIT, V3
-from modama_crawler.formats.zarr import Zarr as CoreZarr
+from modama_formats.formats import Collection, Dataset, Directory, Extracted, Format
+from modama_formats.formats.zarr import READ_LIMIT, V3
+from modama_formats.formats.zarr import Zarr as CoreZarr
 
 # The readers' modules import h5py, NumPy, SciPy and nbformat (0.2 s): in the
 # extractors only, so that recognition and the other commands start without them
@@ -163,7 +163,7 @@ class Hdf5Links(Format):
     read_limit = 4 << 20
 
     def recognize(self, d: Directory) -> Iterable[Dataset]:
-        from modama_crawler.inspection import RESULT
+        from modama_formats.inspection import RESULT
 
         from . import links
 

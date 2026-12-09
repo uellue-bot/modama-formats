@@ -2,7 +2,7 @@
 
 A collection's `tests/test_fixtures.py` contains one line:
 
-    from modama_crawler.testing import test_coverage, test_fixture, test_manifest  # noqa: F401
+    from modama_formats.testing import test_coverage, test_fixture, test_manifest  # noqa: F401
 
 Fixtures are directories under `tests/fixtures/` holding only wild files, or
 generated at test time by a function named in the manifest `tests/fixtures.toml`

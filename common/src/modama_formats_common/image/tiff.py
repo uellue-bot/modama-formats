@@ -2,8 +2,8 @@
 
 import re
 
-from modama_crawler.formats import Extracted
-from modama_crawler.formats.values import credential
+from modama_formats.formats import Extracted
+from modama_formats.formats.values import credential
 
 from .flat import entries, headline, opened, phrase
 

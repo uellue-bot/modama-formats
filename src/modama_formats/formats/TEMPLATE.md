@@ -8,7 +8,7 @@ A collection is a directory with this layout; copy it and rename:
   <name>.xml         # XDG shared-mime-info rules: globs, magic, sub-class-of (optional)
   tests/
     __init__.py
-    test_fixtures.py # one line: from modama_crawler.testing import test_coverage, test_fixture, test_manifest  # noqa: F401
+    test_fixtures.py # one line: from modama_formats.testing import test_coverage, test_fixture, test_manifest  # noqa: F401
     fixtures.toml    # provenance of every fixture: purpose, validity, licence, source, optional generator
     fixtures/<name>/ # fixture directories holding only wild files (or generated at test time)
     expected/        # recorded recognition results, one JSON per fixture, recorded on first run
@@ -53,7 +53,7 @@ A library (a package of collections):
    collection `<domain>`, its formats' ids `<domain>/<format>`, with the entry point
    above. One subpackage per area, each with its own `COLLECTION` for its tests; the
    package's `COLLECTION` joins their formats and MIME files (`PARTS` in
-   `modama_formats_common/__init__.py`). Test: `modama-crawler records --verbose` on
+   `modama_formats_common/__init__.py`). Test: `modama-formats records --verbose` on
    a fixture names your ids.
 7. Its readers are dependencies of the package, pinned exactly with a comment saying
    why that version, the current release looked up on PyPI (not recalled), with wheels
@@ -100,7 +100,7 @@ A library (a package of collections):
 `[test]` extra, `src/modama_formats_<domain>/__init__.py` with an empty `PARTS`,
 `README.md`, `LICENSE`), install it next to the crawler
 (`uv pip install --python <venv>/bin/python -e "python/modama-formats-<domain>[test]"`),
-and check that `modama-crawler records --verbose` on any folder still runs. For the
+and check that `modama-formats records --verbose` on any folder still runs. For the
 search stack, a new package needs the same wiring as `em` and `common`: a build
 context in `/prototypes/search-stack/docker-compose.yml` (services `crawler` and
 `browse`), its install in `crawler.Dockerfile`, and its `src` mounted into `browse`,
@@ -115,7 +115,7 @@ format's name in Debian's list (`grep -i '<ext>' /etc/mime.types`, package
 `media-types`), in the types desktop applications declare
 (https://wiki.debian.org/MimeTypesSupport/PackageList: Gwyddion's EM types, silx's
 HDF5/NeXus/NumPy types and many more), and in shared-mime-info, vendored here as
-`core/freedesktop.org.xml` (`modama-crawler records --verbose` on a folder
+`core/freedesktop.org.xml` (`modama-formats records --verbose` on a folder
 with a sample file shows the type it gives today in `dc:format`); a hit may be
 another format of the same extension (`.mrc` in Debian's list is
 `application/marc`, library records). If none exists, use an unofficial
@@ -128,7 +128,7 @@ for what the XML can't say: several files that belong together, a directory
 that is one dataset. A format is a class:
 
 ```python
-from modama_crawler.formats import DIRECTORY, Collection, Dataset, Directory, Format
+from modama_formats.formats import DIRECTORY, Collection, Dataset, Directory, Format
 
 
 class Pair(Format):
@@ -229,7 +229,7 @@ class Workspace(Format):
   file (h5py for an HDF5 file's links), `d.inspect(entries, fn)`
   runs `fn(f)` on each file in the crawl's worker processes, one folder at a
   time, with a time limit enforced from outside, and returns one outcome per
-  file (`modama_crawler.inspection`): `fn` is a module-level function that
+  file (`modama_formats.inspection`): `fn` is a module-level function that
   gets a read-only file object with the read limit per file, closes what it
   opens on it (`with h5py.File(f, "r", locking=False) as h5:`), and returns
   plain data. Both readers open a file only as a regular file, never through
@@ -253,12 +253,12 @@ What to keep (@weber, decisions 129 and 230): what the file says, without editor
 
 That strictness is for scientific data and measurements, where a mixed-up or reinterpreted value can mislead with real consequences. Office documents and other prose need not be as strict: their text may be rendered, for example converted to Markdown that keeps the title, headings, lists and emphasis, since a title shown wrongly or missing does little harm, and the transformation is plain text work (@weber, 2026-11-14, 369; decision log).
 
-Keep every entry the file has, minus a skip list, never a list of wanted entries (@weber, 2026-11-12, for all formats: "we may encounter new and different tags in different files. So we don't keep a positive list, but a negative 'skip these' list"). A header with key/value lines keeps all its keys; a tag tree keeps all its tags; the skip list (GUI settings, placeholders, and content not suitable for text display: too large, such as long arrays and very long strings, or binary, such as raw bytes, unread arrays and text full of control characters) is one named list per format, documented in its spec with examples; the size and binary checks are the same for every format (`modama_crawler.formats.values.textual`). A summary line's few chosen entries are the only positive list. Test it with an entry nobody has seen before: it must arrive in the values.
+Keep every entry the file has, minus a skip list, never a list of wanted entries (@weber, 2026-11-12, for all formats: "we may encounter new and different tags in different files. So we don't keep a positive list, but a negative 'skip these' list"). A header with key/value lines keeps all its keys; a tag tree keeps all its tags; the skip list (GUI settings, placeholders, and content not suitable for text display: too large, such as long arrays and very long strings, or binary, such as raw bytes, unread arrays and text full of control characters) is one named list per format, documented in its spec with examples; the size and binary checks are the same for every format (`modama_formats.formats.values.textual`). A summary line's few chosen entries are the only positive list. Test it with an entry nobody has seen before: it must arrive in the values.
 
 A format may also read metadata from its datasets' files, after recognition:
 
 ```python
-from modama_crawler.formats import Extracted
+from modama_formats.formats import Extracted
 
 
 class Pair(Format):
@@ -337,7 +337,7 @@ representative fixture. After a rule change, `pytest --regen-expected
 diff gets reviewed before it is committed. Your tests run with your definitions
 and the core's only, whatever else is installed.
 
-Try a directory by hand: `modama-crawler records --verbose PATH`. A generated
+Try a directory by hand: `modama-formats records --verbose PATH`. A generated
 fixture is not on disk in `fixtures/`; after `pytest --basetemp /var/tmp/<you>/pytest`
 it is in `/var/tmp/<you>/pytest/test_fixture_<name>_0/<name>/`.
 
@@ -350,13 +350,13 @@ your own: `python/crawler/AGENTS.md`, "Parallel coding agents"):
 pytest src                          # the fixtures, the manifest, the coverage rule, your tests
 TZ=Europe/Berlin pytest src         # once more in another time zone: dates as the file writes them
 pytest -s src/<package>/<area>      # with each description and the bytes read, where a test prints them
-modama-crawler records --verbose src/<package>/<area>/tests/fixtures
+modama-formats records --verbose src/<package>/<area>/tests/fixtures
 ```
 
 What the tests must hold, beyond the fixtures (the skeleton has one of each):
 
 - **Bytes read**: a large generated file (a header padded to MiBs, a sparse data file
-  of a GiB) and the bytes the extraction reads, `modama_crawler.testing.bytes_read`
+  of a GiB) and the bytes the extraction reads, `modama_formats.testing.bytes_read`
   (`rchar` of `/proc/self/io` before and after, less the read of it, exactly; run the
   extraction once before, so that imports do not count); the bound is what the format
   needs, not the file's size (`skeleton/tests/test_extract.py`). Use that helper, not a
@@ -366,7 +366,7 @@ What the tests must hold, beyond the fixtures (the skeleton has one of each):
 - **The name lies**: a text file with your format's name gets the type it has without
   the name; a renamed copy without its extension is still recognised by its content,
   where you have a magic rule (the walk only reads a file whose name does not decide).
-- **Before and after on real files**: `modama-crawler records --verbose` on the real
+- **Before and after on real files**: `modama-formats records --verbose` on the real
   folder you were given, and `modama-chain browse` in the search stack, before your
   change and after it (`python/search-chain/README.md`, "browse").
 
@@ -382,14 +382,14 @@ A checklist for every new format, from what `modama-formats-em` taught (where ea
 - [ ] **What the file says, without editorializing**: no rounding (a float32 header value goes out as the reader widens it to a Python float, `11.399999618530273` for a stored 11.4, as the DM reader's `18.325349807739258`), no unit guessed from a value's size or converted, no number from one entry joined with a unit from another; interpreting metadata across vendors is out of scope. (@weber 2026-11-11; decision log 2026-11-12, 230; `modama-formats-em` README, "Values and units")
 - [ ] **`original_metadata`**: flat dotted names (`a.b[2].c`) to values as found, every entry the file has minus one skip list per format (GUI settings, placeholders, values not suitable for text), never a list of wanted entries; the skip list is named in code and in the spec, with examples. (decision log 2026-11-12, "minus a skip list per format"; decisions 129, 235)
 - [ ] **`mapped_metadata`**: what we compute (frame count, scan size) or a reader maps to standard names, a second, labelled section; where it disagrees with the original, the original wins. (230; Merlin, EMPAD)
-- [ ] **Not suitable for text** is one shared check: `modama_crawler.formats.values.textual(value)` (more than 16 items, more than 1,000 characters, control characters, bytes, arrays that are not numbers). Don't write your own. (@weber 2026-11-12)
-- [ ] **Credentials are skipped, best effort**: a value that `modama_crawler.formats.values.credential(name, value)` flags (a name such as `password`, `token`, `api_key`, `DB_PASS`, `SMTP_PW`, or one that holds a URL with a password; a text such as `POSTGRES_PASSWORD=…`, `--requirepass …`, a URL with a password, `Basic …`, a private key's `-----BEGIN … PRIVATE KEY-----`, a token with a documented prefix: `ghp_`, `glpat-`, `xoxb-`, `AKIA` …) stays out of `original_metadata` and the summary line, counted in `mapped_metadata`; a record is seen by more people than the file. A file's text is checked line by line with `credential_line` (`modama_formats_common.written`). (review of change `common-structured`, 2026-11-12; review of change `text-as-written`, 2026-11-13)
+- [ ] **Not suitable for text** is one shared check: `modama_formats.formats.values.textual(value)` (more than 16 items, more than 1,000 characters, control characters, bytes, arrays that are not numbers). Don't write your own. (@weber 2026-11-12)
+- [ ] **Credentials are skipped, best effort**: a value that `modama_formats.formats.values.credential(name, value)` flags (a name such as `password`, `token`, `api_key`, `DB_PASS`, `SMTP_PW`, or one that holds a URL with a password; a text such as `POSTGRES_PASSWORD=…`, `--requirepass …`, a URL with a password, `Basic …`, a private key's `-----BEGIN … PRIVATE KEY-----`, a token with a documented prefix: `ghp_`, `glpat-`, `xoxb-`, `AKIA` …) stays out of `original_metadata` and the summary line, counted in `mapped_metadata`; a record is seen by more people than the file. A file's text is checked line by line with `credential_line` (`modama_formats_common.written`). (review of change `common-structured`, 2026-11-12; review of change `text-as-written`, 2026-11-13)
 - [ ] **Empty values are kept** in the values, as the file has them (`""`, `[]`). (decision 161; `test_extract.py` of Merlin, EMPAD, K2IS)
 - [ ] **A test with an entry nobody has seen**: it must arrive in `original_metadata`. (the skip-list rule above)
 - [ ] **The summary line**: a few chosen entries as found (Merlin's line of five: `Frames in Acquisition (Number) 1, frame 256, 256, Counter Depth (number) 6, Merlin Quad, 15/04/2021 14:43:23`), text bare, a number after its name (`Exposure Time (s) 2.0`), a 0 left out only where the format writes 0 for "no value" (GMS's `STEM Camera Length`, `dm` `test_a_placeholder_zero`; a block file's `Scan_rotation`), kept where 0 is a value (a mode or a code: MRC's `mode 0` is int8), decided per entry and named in the spec (the skeleton's `phrase` drops every 0, right for its made-up header only), no words or units of ours, with these exceptions: a number whose reader gives no unit says so, "(unit unknown)" (@weber, 2026-11-11; EM README, "Values and units"; EMPAD's exposure time); a document whose metadata can't be read because it is encrypted has the summary line "(encrypted)" (@weber, 2026-11-12, 242b; office: PDF, OpenDocument); an HDF5 file's links to other files are counted at the end of its line, `external_links 441, dangling 396` (also `virtual_sources`, `elsewhere`; 0 left out), and listed in its values as runs, `entry.data.data_000001 … data_000441.external_link: ["scan_00026_data_000001.h5 … scan_00026_data_000441.h5", "/entry/data/data"]`: the counts' names, the key's ` … ` and `external_link`/`virtual_sources` are ours, the names and paths as written (@weber, 2026-11-13, 331: "pointing out dangling ones is clearer"; change hdf5-links, `common/hdf5links`). It is the only positive list. (`dm.HEADLINE`; 228, 231)
 - [ ] **The values become the record's second description**, one `name: value` line each, sorted by name, empty values left out there: names and values must read well that way. (234, change `tags-in-the-record`)
 - [ ] **A text file that stands for itself gives its text instead** (`values["text"]`, through `modama_formats_common.written`: as written up to 4,096 characters, else head and tail, a line that may hold a credential left out); the record's second description is then the text, not the tag lines. (change `text-as-written`)
-- [ ] **Read only what is needed**: headers, never a whole large file; the tree is on NFS, about 1.5 million files, some of hundreds of GB. Unbuffered reads, or a 64 KiB buffer with readahead off for a reader that reads in tiny pieces (README, "Pitfalls", F12, F14). `extract` runs with a time limit. Count the bytes read in a test (`modama_crawler.testing.bytes_read`). (@weber 2026-11-12; block files: the header plus one buffer)
+- [ ] **Read only what is needed**: headers, never a whole large file; the tree is on NFS, about 1.5 million files, some of hundreds of GB. Unbuffered reads, or a 64 KiB buffer with readahead off for a reader that reads in tiny pieces (README, "Pitfalls", F12, F14). `extract` runs with a time limit. Count the bytes read in a test (`modama_formats.testing.bytes_read`). (@weber 2026-11-12; block files: the header plus one buffer)
 - [ ] **Recognition reads little of each file**: a header's first bytes, at most 64 KiB of one file (more is flagged, `read more than 64 KiB`), never past the read limit of 1 MiB unless the format declares a larger `read_limit`; every `d.read` in an `except OSError` that calls `d.cannot_read` and goes on with the next file, with a test that a file over the limit is skipped while the others are recognised. ("A file that is not of its name's type" above; change read-limit-per-file; `em/mrc`, the skeleton)
 - [ ] **Time-zone independent output**: a date and time as the file writes it, without a reader's conversion to the local time zone, and a test under another `TZ`. (`modama_formats_em.blockfile`, `test_the_acquisition_time_as_written`)
 - [ ] **Recognition by content where names lie**: a glob plus magic, a subtype (`sub-class-of`) where one exists, and `d.not_of_type` to fall back to the type the file has without its name rule. ("A file that is not of its name's type" above; DM by header whatever the name, `.blo` without `IMGBLO`)
