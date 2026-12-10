@@ -7,7 +7,8 @@ it, which says what is where. The tree has the shape of Modama's storage (projec
 folders with session folders) and holds what the search's test queries ask about
 (modama: docs/search/examples.md): one person's decks on a topic in several versions,
 NumPy files of 2025 by several people, sessions at an instrument, holography data, a
-Python environment, a Zarr store, macOS AppleDouble files; with modama-formats-em
+Python environment, a Zarr store, macOS AppleDouble files, notes and documents in other
+words than the questions (German, abbreviations, prose); with modama-formats-em
 installed also DM3 and DM4 images and a Merlin acquisition. The people are made up;
 the file system's owner of every file is whoever runs this, so the people are named in
 the files' own metadata (author fields, header lines) and in the folder names.
@@ -27,7 +28,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-VERSION = 2  # raised when the tree changes, so that recorded results can name it
+VERSION = 3  # raised when the tree changes, so that recorded results can name it
 
 ADA, BEN, CLEO = "Ada Example", "Ben Sample", "Cleo Test"
 HERE = Path(__file__).parent
@@ -353,9 +354,73 @@ def build(root: Path) -> list[dict]:
         ADA,
     )
 
+    other_words(tree)
     em(tree)
     tree.finish()
     return tree.entries
+
+
+def other_words(tree: Tree) -> None:
+    """Data in other words than the questions that look for it (E15 onwards): German, an
+    abbreviation, a description of the content, prose about what went wrong."""
+    write(
+        tree,
+        "projects/thin-films/ben-sample/2025/notizen/probenpraeparation.md",
+        "2025-02-10T16:00:00",
+        "# Probenpräparation NiO-Schicht\n\n"
+        "FIB-Lamelle aus der NiO-Schicht geschnitten und mit Argon-Ionen auf etwa"
+        " 50 nm gedünnt. Am rechten Rand ist die Lamelle gerissen; für die"
+        " Holographie reicht der linke Teil.\n",
+        "lab notes in German: sample preparation",
+        BEN,
+    )
+    eels = "projects/thin-films/cleo-test/2026/eels-nio-mgo"
+    write(
+        tree,
+        f"{eels}/README.md",
+        "2026-04-20T17:30:00",
+        "# EELS of the NiO/MgO interface\n\n"
+        "Spectrum images across the interface, 0.25 eV per channel, O K and Ni L2,3"
+        f" edges. Operator: {CLEO}.\n",
+        "session description, with an abbreviation only",
+        CLEO,
+    )
+    npy(
+        tree,
+        f"{eels}/si_001.npy",
+        "2026-04-20T15:00:00",
+        (4, 4, 8),
+        CLEO,
+        "spectrum image",
+    )
+    write(
+        tree,
+        "projects/catalysis/cleo-test/session-2026-05-12/README.md",
+        "2026-05-12T18:00:00",
+        "# Pt on CeO2\n\n"
+        "HAADF-STEM of Pt nanoparticles on CeO2 after reduction at 400 °C; atomic"
+        " columns resolved in the particles and in the support.\n",
+        "session description, the content in its own terms",
+        CLEO,
+    )
+    for n in (1, 2):
+        tiff(
+            tree,
+            f"projects/catalysis/cleo-test/session-2026-05-12/raw/haadf_{n:03d}.tif",
+            f"2026-05-12T1{n}:00:00",
+            f"HAADF-STEM, Pt/CeO2, operator {CLEO}",
+            CLEO,
+        )
+    document(
+        tree,
+        "projects/thin-films/ben-sample/2026/sputter-run-2026-02-03.docx",
+        "2026-02-03T19:00:00",
+        "Sputter run 2026-02-03",
+        "The NiO target arced after 20 minutes. On cooling the substrate cracked,"
+        " and the layer peeled off at the edges. Next run: lower power, slower"
+        " cooling.",
+        BEN,
+    )
 
 
 def em(tree: Tree) -> None:
